@@ -126,8 +126,7 @@ pub async fn send_for_usage(key: &str, body: &Value) -> Result<ChatUsage, AppErr
     Ok(value
         .get("usage")
         .and_then(Value::as_object)
-        .map(claude::usage)
-        .unwrap_or_default())
+        .map_or_default(claude::usage))
 }
 
 /// 要求の入力トークン数を数える（モデルは動かさない）。索引の大きさの計測と評価に使う。

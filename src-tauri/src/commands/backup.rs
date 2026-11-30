@@ -49,8 +49,7 @@ pub async fn backup_export(
                 // フォルダは返さない（ユーザー名が画面とログに出ないように）
                 file_name: path
                     .file_name()
-                    .map(|name| name.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
+                    .map_or_default(|name| name.to_string_lossy().into_owned()),
                 favorites: count(file.favorites.len()),
                 history: count(file.history.len()),
                 skipped: count(stats.skipped),
