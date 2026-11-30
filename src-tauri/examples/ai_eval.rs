@@ -1076,8 +1076,7 @@ fn summarize(files: &[PathBuf]) -> Result<(), AppError> {
         let label = file
             .parent()
             .and_then(Path::file_name)
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+            .map_or_default(|n| n.to_string_lossy().into_owned());
         for line in fs::read_to_string(file)?
             .lines()
             .filter(|l| !l.trim().is_empty())
