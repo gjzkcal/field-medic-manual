@@ -19,16 +19,19 @@ category: はじめに
 
 ## 対象の版と MOD
 
+<!-- target-version:start（end までは pnpm target:set が content/target-version.yaml から書く。手で直さない） -->
 - 対象は ACE Medical の **Dev 版**。Workshop の版の番号は、どの MOD も 1.5.42。
 
 | MOD（Workshop の名前） | 版 | Workshop の公開 |
 |---|---|---|
-| ACE Core Dev ／ Medical Core Dev ／ Hitzones Dev ／ Circulation Dev ／ Breathing Dev ／ AI Dev | 1.5.42 | 2026-11-26 06:09〜06:12 JST ／ 原文 2026-11-25 21:09:57〜21:12:56 GMT |
+| ACE Core Dev ／ ACE Medical Core Dev ／ ACE Medical Hitzones Dev ／ ACE Medical Circulation Dev ／ ACE Medical Breathing Dev ／ ACE Medical AI Dev | 1.5.42 | 2026-11-26 06:09〜06:12 JST ／ 原文 2026-11-25 21:09:57〜21:12:56 GMT |
 | ACE All in One Dev | 1.5.42 | 2026-11-26 06:08 JST ／ 原文 2026-11-25 21:08:01 GMT |
 
-- 読んだソースは ACE-Anvil のタグ `v1.5.0-dev42`（コミット `b3db2126`、2026-11-26 05:55 JST ／ 原文 2026-11-25 15:55:02 -0500）。1.5.40・1.5.41 の MOD（タグ `v1.5.0-dev40`・`v1.5.0-dev41`）との違いは、King LT・酸素マスクを付ける処理と見た目、運ばれている人が運ぶ人とぶつかる不具合の修正、内部の名前の変更だけで、医療の数値と挙動は同じ。
+- 読んだソースは ACE-Anvil のタグ `v1.5.0-dev42`（コミット `b3db2126`、2026-11-26 05:55 JST ／ 原文 2026-11-25 15:55:02 -0500）。
 - 各原稿に付けた版は、その原稿の MOD の版（どれも 1.5.42）。
 - ゲーム本体は 1.9.0.37 で確かめた。
+<!-- target-version:end -->
+- 1.5.40・1.5.41 の MOD（タグ `v1.5.0-dev40`・`v1.5.0-dev41`）との違いは、King LT・酸素マスクを付ける処理と見た目、運ばれている人が運ぶ人とぶつかる不具合の修正、内部の名前の変更だけで、医療の数値と挙動は同じ。
 - **Release 版（1.4.3）は対象外**。Release には Circulation・Breathing・AI の MOD が無く、Core の挙動も一部違う。
 - 対象の MOD（いずれも Dev 版）:
 

@@ -1,0 +1,53 @@
+# マニュアル（原稿・フロー・クイック表・用語集・グラフの CSV）が対象にしている版。版はここにだけ書く。
+# 直したら pnpm target:set を実行し、各ファイルの版をこの値にそろえる（ずれていると pnpm test が落ちる）。
+#
+# 書き方（形は下の JSON Schema と pnpm test で確かめる）:
+# - verifiedAt は、新しい版のソースと Workshop を読んで、原稿の中身が正しいと確かめた日。版の番号だけ上げるときに今日にしない。
+# - workshop には Workshop の MOD を 1 つずつ書く。mod は、原稿の front matter の mod（その MOD の原稿の mod_version になる）。
+#   general（どの MOD にも属さない原稿）は All in One の版を使う。
+# - publishedAt は Workshop の「更新」の日時（GMT）。ace.committedAt はタグのコミットの日時（GitHub の表示のまま、オフセット付き）。
+# - game は、原稿の数値を確かめたゲーム本体の版。ACE を上げても本体を確かめていなければ変えない。
+# 次の行は JSON Schema。VS Code で開くと、キーの補完と書き間違いの表示が効く
+$schema: ./target-version.v1.schema.json
+channel: dev
+verifiedAt: "2026-11-27"
+ace:
+  tag: v1.5.0-dev42
+  commit: b3db2126
+  committedAt: "2026-11-25T15:55:02-05:00"
+game: "1.9.0.37"
+workshop:
+  - name: ACE Core Dev
+    id: "65AD7D0D9941A380"
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:09:57Z"
+  - name: ACE Medical Core Dev
+    id: "6586079789278413"
+    mod: core
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:12:38Z"
+  - name: ACE Medical Hitzones Dev
+    id: "65B343F799FB521B"
+    mod: hitzones
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:12:56Z"
+  - name: ACE Medical Circulation Dev
+    id: "65AD7D4F994EA327"
+    mod: circulation
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:12:18Z"
+  - name: ACE Medical Breathing Dev
+    id: "671F73D99978B4F2"
+    mod: breathing
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:11:51Z"
+  - name: ACE Medical AI Dev
+    id: "6A1AF6DD9938A580"
+    mod: ai
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:11:33Z"
+  - name: ACE All in One Dev
+    id: "65AD7BE594439A52"
+    mod: general
+    version: "1.5.42"
+    publishedAt: "2026-11-25T21:08:01Z"
