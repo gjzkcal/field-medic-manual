@@ -128,6 +128,17 @@ cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
 
 依存（npm・cargo・GitHub Actions・Rust の版）は [Renovate](https://docs.renovatebot.com/) が毎週月曜の朝（JST）に PR にします。設定は `.github/renovate.json5` にあります。開発用ツールの小さな更新は CI が通れば自動でマージされ、それ以外は PR を見てマージします。
 
+### 対象の版を上げる手順
+
+マニュアルが対象にしている版（Workshop の MOD ごとの版、ACE-Anvil のタグとコミット、ゲーム本体の版、確かめた日）は `content/target-version.yaml` にだけ書きます。原稿の front matter・グラフの CSV の注記・フロー・クイック表・用語集の版は、そこから書き写します（ずれていると `pnpm test` が落ちます）。
+
+1. 新しい版の差分を読み、原稿の数値と挙動が変わっていないか（変わっていれば原稿をどう直すか）を確かめる。ACE-Anvil は `git diff <前のタグ> <新しいタグ> -- addons/` で、医療の MOD（`addons/medical_*`）と `addons/core` を見る。
+2. `content/target-version.yaml` を新しい版に書き換える。`verifiedAt` は 1 で確かめた日にする（版の番号だけを上げるときに今日にしない）。ゲーム本体を確かめていなければ `game` は変えない。
+3. `pnpm target:set` で各ファイルに書き写す（`pnpm target:set --check` は書き込まずに、ずれだけを挙げる）。
+4. `content/manuals/about-this-manual.md` の、前の版との違いの文（印 `target-version:end` の後ろ）を手で書き直す。印の間は 3 で書き換わるので手で直さない。
+5. グラフの値が変わる場合は CSV を計算し直す。版を上げたこと（と、1 で直した原稿）を `CHANGELOG.md` の `## [Unreleased]` の Changed に書く。
+6. `pnpm lint` と `pnpm test` を通して、PR を出す。
+
 ### リリースの手順
 
 本文（`content/`）だけを直したときも、同じ手順でアプリのリリースとして配ります。

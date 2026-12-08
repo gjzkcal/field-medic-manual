@@ -19,8 +19,8 @@ const SAMPLE = `---
 title: 止血
 mod: core
 verified_at: 2026-09-25
-ace_commit: " B3DB2126 "
-game_version: 1.9.0.37
+ace_commit: " 0123ABCD "
+game_version: 9.9.9.9
 tags: [出血, 止血帯]
 order: 20
 category: " 症状/処置 "
@@ -67,8 +67,8 @@ describe("convertManual", { timeout: CONVERT_TIMEOUT_MS }, () => {
       modChannel: null,
       modVersion: null,
       verifiedAt: "2026-09-25",
-      aceCommit: "b3db2126",
-      gameVersion: "1.9.0.37",
+      aceCommit: "0123abcd",
+      gameVersion: "9.9.9.9",
       tags: ["出血", "止血帯"],
       order: 20,
       category: "症状/処置",

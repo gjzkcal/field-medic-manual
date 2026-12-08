@@ -27,6 +27,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "version:set": "node scripts/set-version.ts",
+    "target:set": "node scripts/target-set.ts",
     "licenses:generate": "node scripts/third-party-licenses.ts"
   },
   "dependencies": {
