@@ -231,8 +231,7 @@ pub fn load(conn: &Connection) -> Result<Corpus, AppError> {
                 has_chart: r.get(10)?,
                 chart_lines: r
                     .get::<_, Option<String>>(11)?
-                    .map(|html| chart_line_names(&html))
-                    .unwrap_or_default(),
+                    .map_or_default(|html| chart_line_names(&html)),
             },
         ))
     })?;
@@ -360,27 +359,24 @@ fn node_line(id: &str, node: &Value) -> String {
     let next = node
         .get("next")
         .and_then(Value::as_str)
-        .map(|n| format!(" 次 → {n}"))
-        .unwrap_or_default();
+        .map_or_default(|n| format!(" 次 → {n}"));
     match str_field(node, "type") {
         "question" => {
             let choices: Vec<String> = node
                 .get("choices")
                 .and_then(Value::as_array)
-                .map(|list| {
+                .map_or_default(|list| {
                     list.iter()
                         .map(|c| format!("{} → {}", str_field(c, "label"), str_field(c, "next")))
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             format!("[{id}] 質問: {text}{help} 選択肢: {}", choices.join(" / "))
         }
         "action" => {
             let items: Vec<&str> = node
                 .get("items")
                 .and_then(Value::as_array)
-                .map(|list| list.iter().filter_map(Value::as_str).collect())
-                .unwrap_or_default();
+                .map_or_default(|list| list.iter().filter_map(Value::as_str).collect());
             let items = if items.is_empty() {
                 String::new()
             } else {
@@ -390,8 +386,7 @@ fn node_line(id: &str, node: &Value) -> String {
                 .get("ifMissing")
                 .and_then(|m| m.get("next"))
                 .and_then(Value::as_str)
-                .map(|n| format!(" 物品がなければ → {n}"))
-                .unwrap_or_default();
+                .map_or_default(|n| format!(" 物品がなければ → {n}"));
             format!("[{id}] 処置: {text}{help}{items}{missing}{next}")
         }
         "end" => format!(
@@ -403,26 +398,25 @@ fn node_line(id: &str, node: &Value) -> String {
             flow_source(str_field(node, "flowId"))
         ),
         "branch" => {
-            let cases: Vec<String> = node
-                .get("cases")
-                .and_then(Value::as_array)
-                .map(|list| {
-                    list.iter()
-                        .map(|c| {
-                            let mods: Vec<ModTarget> = c
-                                .get("mods")
-                                .cloned()
-                                .and_then(|m| serde_json::from_value(m).ok())
-                                .unwrap_or_default();
-                            format!(
-                                "{}なら → {}",
-                                condition_label(&mods, &[]).unwrap_or_default(),
-                                str_field(c, "next")
-                            )
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
+            let cases: Vec<String> =
+                node.get("cases")
+                    .and_then(Value::as_array)
+                    .map_or_default(|list| {
+                        list.iter()
+                            .map(|c| {
+                                let mods: Vec<ModTarget> = c
+                                    .get("mods")
+                                    .cloned()
+                                    .and_then(|m| serde_json::from_value(m).ok())
+                                    .unwrap_or_default();
+                                format!(
+                                    "{}なら → {}",
+                                    condition_label(&mods, &[]).unwrap_or_default(),
+                                    str_field(c, "next")
+                                )
+                            })
+                            .collect()
+                    });
             format!(
                 "[{id}] 分岐: {}、それ以外 → {}",
                 cases.join("、"),
