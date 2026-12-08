@@ -10,13 +10,15 @@ export interface Rgba {
 }
 
 const OKLCH = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/u;
-const HEX = /^#([0-9a-f]{6})$/iu;
+const HEX = /^#([0-9a-f]{6}|[0-9a-f]{3})$/iu;
 
 export function parseColor(text: string): Rgba {
   const value = text.trim();
   const hex = HEX.exec(value);
   if (hex?.[1] !== undefined) {
-    const n = Number.parseInt(hex[1], 16);
+    // Tailwind の白と黒は 3 桁（#fff）で書いてある
+    const digits = hex[1].length === 3 ? hex[1].replaceAll(/./gu, "$&$&") : hex[1];
+    const n = Number.parseInt(digits, 16);
     return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255, a: 1 };
   }
   const m = OKLCH.exec(value);

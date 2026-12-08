@@ -29,7 +29,7 @@ import {
   type QuickrefView,
 } from "@/features/quickref/quickref-settings";
 import { QuickrefTableView } from "@/features/quickref/QuickrefTableView";
-import { SEVERITIES, SEVERITY_BADGE_CLASSES, severityName } from "@/features/quickref/severity";
+import { SEVERITIES, SEVERITY_DOT_CLASSES, severityName } from "@/features/quickref/severity";
 import { useQuickrefSync } from "@/features/quickref/sync";
 import { useQuickrefTable } from "@/features/quickref/use-quickref";
 import { activeMods, modSummary, useModSettings } from "@/features/settings/mod-settings";
@@ -176,10 +176,7 @@ function QuickrefBody({ table, compact }: { table: QuickrefTable; compact: boole
     >
       {SEVERITIES.map((s) => (
         <ToggleGroupItem key={s} value={String(s)}>
-          <span
-            aria-hidden
-            className={`size-2.5 rounded-full border ${SEVERITY_BADGE_CLASSES[s]}`}
-          />
+          <span aria-hidden className={`size-2.5 rounded-full ${SEVERITY_DOT_CLASSES[s]}`} />
           {severityName(s)}
         </ToggleGroupItem>
       ))}
