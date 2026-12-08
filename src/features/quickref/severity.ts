@@ -35,17 +35,36 @@ export function severityName(severity: Severity): SeverityName {
   return SEVERITY_NAMES[severity - 1] ?? "致命的";
 }
 
-/** バッジ・カードの縁の色（1 = 緑、2 = 黄、3 = 橙、4 = 赤） */
+// 枠と点の色（1 = 緑、2 = 黄、3 = 橙、4 = 赤）は、地と 3:1 で見分けられる濃さにする（WCAG 2.2 の 1.4.11）。
+// 500 はダークの地では十分に濃いが、ライトの地では 1.9〜2.8:1 しかないので、ライトだけ濃い番号にする。
+// 橙だけ 600 なのは、700 にすると赤の 700 と近すぎて、一覧を流し見たときに見分けにくいため。
+// 組み合わせは src/test/contrast.test.ts で確かめている
+
+/** バッジの色 */
 export const SEVERITY_BADGE_CLASSES: Record<Severity, string> = {
-  1: "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  2: "border-yellow-500 bg-yellow-500/15 text-yellow-800 dark:text-yellow-300",
-  3: "border-orange-500 bg-orange-500/15 text-orange-800 dark:text-orange-300",
-  4: "border-red-500 bg-red-500/15 text-red-700 dark:text-red-300",
+  1: "border-emerald-700 bg-emerald-500/15 text-emerald-700 dark:border-emerald-500 dark:text-emerald-300",
+  2: "border-yellow-700 bg-yellow-500/15 text-yellow-800 dark:border-yellow-500 dark:text-yellow-300",
+  3: "border-orange-600 bg-orange-500/15 text-orange-800 dark:border-orange-500 dark:text-orange-300",
+  4: "border-red-700 bg-red-500/15 text-red-700 dark:border-red-500 dark:text-red-300",
 };
 
+/** カードの左の太線の色 */
 export const SEVERITY_BORDER_CLASSES: Record<Severity, string> = {
-  1: "border-l-emerald-500",
-  2: "border-l-yellow-500",
-  3: "border-l-orange-500",
-  4: "border-l-red-500",
+  1: "border-l-emerald-700 dark:border-l-emerald-500",
+  2: "border-l-yellow-700 dark:border-l-yellow-500",
+  3: "border-l-orange-600 dark:border-l-orange-500",
+  4: "border-l-red-700 dark:border-l-red-500",
+};
+
+/**
+ * 絞り込みのボタンの点の色。押したボタンは地が反転する（ライトは暗く、ダークは明るい）ので、押した間は濃さを入れ替える。
+ * 押していないボタンはマウスを載せると地が muted になり、橙の 600 では 3:1 に届かないので、点の橙は 700 にする。
+ * 押してマウスを載せると地が primary の 85% になって反転が弱まり、ライトの赤の 500 とダークの黄の 700 では
+ * 3:1 に届かないので、その 2 色だけさらに 1 段ずらす
+ */
+export const SEVERITY_DOT_CLASSES: Record<Severity, string> = {
+  1: "bg-emerald-700 dark:bg-emerald-500 in-aria-pressed:bg-emerald-500 dark:in-aria-pressed:bg-emerald-700",
+  2: "bg-yellow-700 dark:bg-yellow-500 in-aria-pressed:bg-yellow-500 dark:in-aria-pressed:bg-yellow-800",
+  3: "bg-orange-700 dark:bg-orange-500 in-aria-pressed:bg-orange-500 dark:in-aria-pressed:bg-orange-700",
+  4: "bg-red-700 dark:bg-red-500 in-aria-pressed:bg-red-400 dark:in-aria-pressed:bg-red-700",
 };
