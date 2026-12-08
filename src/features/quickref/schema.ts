@@ -89,7 +89,8 @@ export const quickrefFileSchema = z
 export type QuickrefFile = z.infer<typeof quickrefFileSchema>;
 
 export type QuickrefParseResult =
-  { ok: true; file: QuickrefFile } | { ok: false; messages: string[] };
+  | { ok: true; file: QuickrefFile }
+  | { ok: false; messages: string[] };
 
 /** YAML を読んだ値を、クイック表として読む。形が違えば、どこが違うかを文言で返す。 */
 export function parseQuickref(value: unknown): QuickrefParseResult {

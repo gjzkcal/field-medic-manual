@@ -36,7 +36,9 @@ const RESULT_LIMIT = 30;
 const POPUP_SELECTOR = "[data-slot=popover-content]";
 
 type ResultState =
-  { status: "idle" } | { status: "ok"; hits: SearchHit[] } | { status: "error"; message: string };
+  | { status: "idle" }
+  | { status: "ok"; hits: SearchHit[] }
+  | { status: "error"; message: string };
 
 export interface CommandPaletteProps {
   /**

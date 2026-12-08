@@ -93,7 +93,9 @@ export function safeAtMs(
 }
 
 export type OverdoseTimer =
-  { kind: "none" } | { kind: "danger" } | { kind: "limit"; doses: number; safeAtMs: number };
+  | { kind: "none" }
+  | { kind: "danger" }
+  | { kind: "limit"; doses: number; safeAtMs: number };
 
 /** 薬のカードの「N 本まで OK まで」。doses は体内に残っている投与（ほかの薬を含んでよい） */
 export function overdoseTimer(

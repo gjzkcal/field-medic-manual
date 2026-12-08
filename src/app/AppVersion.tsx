@@ -3,7 +3,9 @@ import { useEffect, useState, type JSX } from "react";
 import { appVersion, isAppError } from "@/lib/tauri";
 
 type VersionState =
-  { status: "loading" } | { status: "ok"; version: string } | { status: "error"; message: string };
+  | { status: "loading" }
+  | { status: "ok"; version: string }
+  | { status: "error"; message: string };
 
 export function AppVersion(): JSX.Element {
   const [state, setState] = useState<VersionState>({ status: "loading" });

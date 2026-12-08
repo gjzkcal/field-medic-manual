@@ -207,7 +207,8 @@ export interface AiChart {
 }
 
 export type AiChartResult =
-  { ok: true; chart: AiChart; summary: string } | { ok: false; error: string };
+  | { ok: true; chart: AiChart; summary: string }
+  | { ok: false; error: string };
 
 export interface AiChartInput {
   request: ChartRequest;
