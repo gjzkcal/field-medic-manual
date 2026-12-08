@@ -132,6 +132,8 @@ cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
 
 マニュアルが対象にしている版（Workshop の MOD ごとの版、ACE-Anvil のタグとコミット、ゲーム本体の版、確かめた日）は `content/target-version.yaml` にだけ書きます。原稿の front matter・グラフの CSV の注記・フロー・クイック表・用語集の版は、そこから書き写します（ずれていると `pnpm test` が落ちます）。
 
+ここに書いた版より新しい ACE-Anvil のタグ・Workshop の版・ゲーム本体の版が出ると、毎日の自動の確認（`.github/workflows/target-version-check.yml`）が Issue で知らせます。手元では `node scripts/target-version-check.ts` で、Issue を立てずに結果だけを見られます。
+
 1. 新しい版の差分を読み、原稿の数値と挙動が変わっていないか（変わっていれば原稿をどう直すか）を確かめる。ACE-Anvil は `git diff <前のタグ> <新しいタグ> -- addons/` で、医療の MOD（`addons/medical_*`）と `addons/core` を見る。
 2. `content/target-version.yaml` を新しい版に書き換える。`verifiedAt` は 1 で確かめた日にする（版の番号だけを上げるときに今日にしない）。ゲーム本体を確かめていなければ `game` は変えない。
 3. `pnpm target:set` で各ファイルに書き写す（`pnpm target:set --check` は書き込まずに、ずれだけを挙げる）。
