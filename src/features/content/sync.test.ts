@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { syncManuals, type ManualSyncDeps } from "@/features/content/sync";
 import type { ManualSource, NormalizedDoc } from "@/features/content/types";

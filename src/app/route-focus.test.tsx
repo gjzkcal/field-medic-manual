@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect, useRef, type JSX } from "react";
 import { createMemoryRouter, Link, Outlet, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { usePageTitle } from "@/app/use-page-title";
 import { useRouteFocus } from "@/app/use-route-focus";

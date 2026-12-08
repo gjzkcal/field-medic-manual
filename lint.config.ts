@@ -1,31 +1,45 @@
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "import", "unicorn", "promise", "vitest", "oxc", "jsx-a11y"],
+import type { OxlintConfig } from "vite-plus/lint";
+
+// overrides の no-restricted-imports は後に書いたものが前を置き換えるので、どの範囲にも同じものを入れる
+const REACT_DOM_REMOVED_APIS = {
+  name: "react-dom",
+  importNames: ["render", "hydrate", "flushSync", "useFormState"],
+  message:
+    "React 19 では createRoot / hydrateRoot / useActionState を使う。flushSync は描画を同期させて遅くするので使わない",
+};
+
+export const lintConfig = {
+  plugins: ["typescript", "react", "import", "unicorn", "promise", "vitest", "oxc", "jsx-a11y"],
   // restriction と style は、プロジェクトの書き方とぶつかるもの（ES の版の制限、好みの書き方、大きさの制限）が
   // 大半なので、カテゴリでは入れず、下の rules で選んで入れる。nursery は挙動が固まっていないので入れない
-  "categories": {
-    "correctness": "error",
-    "suspicious": "error",
-    "pedantic": "error",
-    "perf": "error"
+  categories: {
+    correctness: "error",
+    suspicious: "error",
+    pedantic: "error",
+    perf: "error",
   },
-  "options": {
-    "typeAware": true
+  options: {
+    typeAware: true,
+    // 型の誤りは tsc -b（package.json の @typescript/native）で止める。型を使う lint の部品は vite-plus が同梱する
+    // tsrs-lint で、TypeScript の版が tsc と違う（ベータ）ため、型の検査まで任せると正が二つになり、食い違ったときに迷う
+    typeCheck: false,
   },
-  "env": {
-    "builtin": true
+  // 下の vite-plus/prefer-vite-plus-imports を読むための JS プラグイン
+  jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+  env: {
+    builtin: true,
   },
   // bindings は ts-rs の生成物。手で直さないので対象外にする。
   // dev-docs は .gitignore 済みの非公開の資料置き場で、他のプロジェクトのソースや設定ファイルも置く
-  "ignorePatterns": [
+  ignorePatterns: [
     "dist",
     "dist-web",
     "src-tauri/target",
     "src-tauri/gen",
     "src/lib/bindings",
-    "dev-docs"
+    "dev-docs",
   ],
-  "rules": {
+  rules: {
     "constructor-super": "error",
     "for-direction": "error",
     "getter-return": "error",
@@ -89,10 +103,10 @@
     "no-unused-expressions": "error",
     "no-useless-constructor": "error",
     "no-empty-function": "error",
-    "eqeqeq": ["error", "always"],
+    eqeqeq: ["error", "always"],
     "no-console": "error",
     "typescript/await-thenable": "error",
-    "typescript/ban-ts-comment": ["error", { "minimumDescriptionLength": 10 }],
+    "typescript/ban-ts-comment": ["error", { minimumDescriptionLength: 10 }],
     "typescript/no-array-delete": "error",
     "typescript/no-base-to-string": "error",
     "typescript/no-confusing-void-expression": "error",
@@ -154,23 +168,23 @@
     "typescript/restrict-plus-operands": [
       "error",
       {
-        "allowAny": false,
-        "allowBoolean": false,
-        "allowNullish": false,
-        "allowNumberAndString": false,
-        "allowRegExp": false
-      }
+        allowAny: false,
+        allowBoolean: false,
+        allowNullish: false,
+        allowNumberAndString: false,
+        allowRegExp: false,
+      },
     ],
     "typescript/restrict-template-expressions": [
       "error",
       {
-        "allowAny": false,
-        "allowBoolean": false,
-        "allowNever": false,
-        "allowNullish": false,
-        "allowNumber": false,
-        "allowRegExp": false
-      }
+        allowAny: false,
+        allowBoolean: false,
+        allowNever: false,
+        allowNullish: false,
+        allowNumber: false,
+        allowRegExp: false,
+      },
     ],
     "typescript/return-await": ["error", "error-handling-correctness-only"],
     "typescript/triple-slash-reference": "error",
@@ -185,7 +199,7 @@
     "typescript/consistent-indexed-object-style": "error",
     "typescript/consistent-type-assertions": [
       "error",
-      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }
+      { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
     ],
     "typescript/consistent-type-definitions": "error",
     "typescript/dot-notation": "error",
@@ -203,21 +217,21 @@
     "typescript/prefer-string-starts-ends-with": "error",
     "typescript/consistent-type-imports": [
       "error",
-      { "prefer": "type-imports", "fixStyle": "inline-type-imports" }
+      { prefer: "type-imports", fixStyle: "inline-type-imports" },
     ],
     "typescript/explicit-module-boundary-types": "error",
     "typescript/prefer-readonly": "error",
     "typescript/strict-boolean-expressions": [
       "error",
-      { "allowString": false, "allowNumber": false, "allowNullableObject": false }
+      { allowString: false, allowNumber: false, allowNullableObject: false },
     ],
     "typescript/switch-exhaustiveness-check": [
       "error",
-      { "considerDefaultExhaustiveForUnions": false, "requireDefaultForNonUnion": true }
+      { considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true },
     ],
 
     // restriction と style から選んで入れるもの
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "@/index.css", "react"] }],
+    "import/no-unassigned-import": ["error", { allow: ["**/*.css", "@/index.css", "react"] }],
     "logical-assignment-operators": "error",
     "no-duplicate-imports": "error",
     "no-param-reassign": "error",
@@ -236,6 +250,9 @@
     "vitest/prefer-import-in-mock": "error",
     "vitest/prefer-mock-return-shorthand": "error",
     "vitest/prefer-strict-equal": "error",
+    // vitest は依存から外し、vite-plus が同梱する版を vite-plus/test から読む。
+    // 直接読むと、package.json に無いパッケージを vite-plus の依存づたいに読むことになる
+    "vite-plus/prefer-vite-plus-imports": "error",
 
     // 有効にしたカテゴリのうち、プロジェクトの書き方とぶつかるもの・ほかのルールと重なるもの
     // React の props や DOM の型は readonly にできず、ほぼすべての関数で外すことになる
@@ -266,10 +283,7 @@
     "unicorn/no-useless-undefined": "off",
     // jsx-a11y: label で囲む shadcn の Switch（Base UI）も入力の部品として数える。
     // 設定の画面は、表題と説明を span で 2 段に組んだ中に文字を置くので、3 段下まで探す
-    "jsx-a11y/label-has-associated-control": [
-      "error",
-      { "controlComponents": ["Switch"], "depth": 3 }
-    ],
+    "jsx-a11y/label-has-associated-control": ["error", { controlComponents: ["Switch"], depth: 3 }],
     // role="status" を output（計算結果のための要素）に、role="group" を fieldset（フォームの部品の囲み）に
     // 置き換えるよう求めるが、どちらも用途が合わない
     "jsx-a11y/prefer-tag-over-role": "off",
@@ -279,13 +293,13 @@
     "max-lines": "off",
     "max-lines-per-function": "off",
     "max-classes-per-file": "off",
-    "import/max-dependencies": "off"
+    "import/max-dependencies": "off",
   },
-  "overrides": [
+  overrides: [
     {
       // 型の検査（tsc）が同じ誤りを止めるので、TS のファイルでは重ねない
-      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
-      "rules": {
+      files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+      rules: {
         "constructor-super": "off",
         "getter-return": "off",
         "no-class-assign": "off",
@@ -305,21 +319,21 @@
         "no-with": "off",
         "prefer-const": "error",
         "prefer-rest-params": "error",
-        "prefer-spread": "error"
-      }
+        "prefer-spread": "error",
+      },
     },
     {
-      "files": ["src/**/*.{ts,tsx}"],
-      "plugins": ["react"],
+      files: ["src/**/*.{ts,tsx}"],
+      plugins: ["react"],
       // oxlint の react/* にないものだけ、@eslint-react を JS プラグインとして読んで足す。
       // @eslint-react は TypeScript の JS の API を使うので、package.json の typescript は 6.0 の API の
       // @typescript/typescript6 にしてある（tsc は @typescript/native の 7.0）。
       // 型を使う no-leaked-conditional-rendering・no-unused-props は JS プラグインでは動かない
-      "jsPlugins": ["@eslint-react/eslint-plugin"],
-      "env": {
-        "browser": true
+      jsPlugins: ["@eslint-react/eslint-plugin"],
+      env: {
+        browser: true,
       },
-      "rules": {
+      rules: {
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "error",
         "react/static-components": "error",
@@ -337,7 +351,7 @@
         "react/unsupported-syntax": "error",
         "react/only-export-components": [
           "error",
-          { "allowConstantExport": true, "allowCompoundComponents": true }
+          { allowConstantExport: true, allowCompoundComponents: true },
         ],
         "react/no-array-index-key": "error",
         "react/no-react-children": "error",
@@ -384,17 +398,17 @@
         "@eslint-react/web-api-no-leaked-intersection-observer": "error",
         "@eslint-react/web-api-no-leaked-interval": "error",
         "@eslint-react/web-api-no-leaked-resize-observer": "error",
-        "@eslint-react/web-api-no-leaked-timeout": "error"
-      }
+        "@eslint-react/web-api-no-leaked-timeout": "error",
+      },
     },
     {
       // shadcn はコンポーネントと variants / hook（buttonVariants, useSidebar）を同じファイルから export する構成。
       // ファイルを分けると `shadcn add` で更新したときの差分が大きくなるため、生成部品に限り Fast Refresh の制約を外す
-      "files": ["src/components/ui/**/*.tsx"],
-      "plugins": ["react"],
-      "rules": {
-        "react/only-export-components": "off"
-      }
+      files: ["src/components/ui/**/*.tsx"],
+      plugins: ["react"],
+      rules: {
+        "react/only-export-components": "off",
+      },
     },
     // デスクトップ版と Web 版（vite --mode web）で混ざってはいけないものを import の段階で止める。
     // Tauri の API は src/lib/tauri.ts だけが触る（Web 版ではこのファイルを tauri.web.ts に差し替えるので、
@@ -405,84 +419,66 @@
     // React 19 で置き換わった react-dom の API（paths）は、どのファイルでも止める。
     // react の forwardRef・useContext は、shadcn の部品の `import * as React` まで引っかかるので、ここでは止めない
     {
-      "files": ["src/**/*.{ts,tsx}"],
-      "rules": {
+      files: ["src/**/*.{ts,tsx}"],
+      rules: {
         "no-restricted-imports": [
           "error",
           {
-            "paths": [
+            paths: [REACT_DOM_REMOVED_APIS],
+            patterns: [
               {
-                "name": "react-dom",
-                "importNames": ["render", "hydrate", "flushSync", "useFormState"],
-                "message": "React 19 では createRoot / hydrateRoot / useActionState を使う。flushSync は描画を同期させて遅くするので使わない"
-              }
-            ],
-            "patterns": [
-              {
-                "group": ["@tauri-apps/**"],
-                "message": "Tauri の API は src/lib/tauri.ts の型付きラッパを経由して呼ぶ"
+                group: ["@tauri-apps/**"],
+                message: "Tauri の API は src/lib/tauri.ts の型付きラッパを経由して呼ぶ",
               },
               {
-                "group": ["@/web/**", "@/lib/tauri.web"],
-                "message": "Web 版だけの実装は、デスクトップ版と共有する画面から読まない"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/web/**/*.{ts,tsx}", "src/lib/tauri.web.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
-              {
-                "name": "react-dom",
-                "importNames": ["render", "hydrate", "flushSync", "useFormState"],
-                "message": "React 19 では createRoot / hydrateRoot / useActionState を使う。flushSync は描画を同期させて遅くするので使わない"
-              }
+                group: ["@/web/**", "@/lib/tauri.web"],
+                message: "Web 版だけの実装は、デスクトップ版と共有する画面から読まない",
+              },
             ],
-            "patterns": [
-              {
-                "group": ["@tauri-apps/**"],
-                "message": "Web 版には Tauri がない"
-              }
-            ]
-          }
-        ]
-      }
+          },
+        ],
+      },
     },
     {
-      "files": ["src/lib/tauri.ts", "src/**/*.test.{ts,tsx}", "src/test/**"],
-      "rules": {
+      files: ["src/web/**/*.{ts,tsx}", "src/lib/tauri.web.ts"],
+      rules: {
         "no-restricted-imports": [
           "error",
           {
-            "paths": [
+            paths: [REACT_DOM_REMOVED_APIS],
+            patterns: [
               {
-                "name": "react-dom",
-                "importNames": ["render", "hydrate", "flushSync", "useFormState"],
-                "message": "React 19 では createRoot / hydrateRoot / useActionState を使う。flushSync は描画を同期させて遅くするので使わない"
-              }
-            ]
-          }
-        ]
-      }
+                group: ["@tauri-apps/**"],
+                message: "Web 版には Tauri がない",
+              },
+            ],
+          },
+        ],
+      },
     },
     {
-      "files": ["*.{js,ts}", "scripts/**/*.ts"],
-      "env": {
-        "node": true
-      }
+      files: ["src/lib/tauri.ts", "src/**/*.test.{ts,tsx}", "src/test/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [REACT_DOM_REMOVED_APIS],
+          },
+        ],
+      },
+    },
+    {
+      files: ["*.{js,ts}", "scripts/**/*.ts"],
+      env: {
+        node: true,
+      },
     },
     {
       // サニタイザやリンクの試験では、止めるべき javascript: の URL をわざと書く
-      "files": ["src/**/*.test.{ts,tsx}"],
-      "rules": {
-        "no-script-url": "off"
-      }
-    }
-  ]
-}
+      files: ["src/**/*.test.{ts,tsx}"],
+      rules: {
+        "no-script-url": "off",
+      },
+    },
+  ],
+} satisfies OxlintConfig;

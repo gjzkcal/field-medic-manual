@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { DocTree } from "@/features/library/viewer/DocTree";
 import { activeMods, DEFAULT_MOD_SETTINGS } from "@/features/settings/mod-settings";

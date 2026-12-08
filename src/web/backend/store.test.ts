@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { NormalizedAsset, NormalizedDoc } from "@/features/content/types";
 import { bleeding, cpr, doc, EMPTY_QUICKREF, flow, section, tourniquet } from "@/test/web-fixtures";

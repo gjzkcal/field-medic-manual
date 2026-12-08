@@ -30,6 +30,8 @@ import { join, resolve as resolvePath } from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
 
+import { preview } from "vite";
+
 import { launchHeadlessBrowser, type HeadlessBrowser } from "./lib/headless-browser.ts";
 import {
   failingRows,
@@ -342,26 +344,24 @@ async function measure(
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
-const previews = targets.flatMap(({ dist }) =>
-  dist === undefined
-    ? []
-    : [
-        spawn(
-          process.execPath,
-          [
-            join(ROOT, "node_modules", "vite", "bin", "vite.js"),
-            "preview",
-            "--mode",
-            "web",
-            "--outDir",
-            dist.dir,
-            "--port",
-            String(dist.port),
-            "--strictPort",
-          ],
-          { cwd: ROOT, stdio: "ignore" },
-        ),
-      ],
+// 別のプロセスの vp preview は、中でさらに vite を起動し、こちらが止められるのは外側だけで配信が残る。
+// このプロセスの中で配れば、閉じたときに確実に止まる
+const servers = await Promise.all(
+  targets.flatMap(({ dist }) =>
+    dist === undefined
+      ? []
+      : [
+          preview({
+            root: ROOT,
+            mode: "web",
+            logLevel: "silent",
+            build: { outDir: dist.dir },
+            preview: { port: dist.port, strictPort: true },
+          }),
+        ],
+  ),
+).catch((error: unknown) =>
+  fail(`preview を起動できませんでした: ${error instanceof Error ? error.message : String(error)}`),
 );
 
 interface Measured {
@@ -399,14 +399,18 @@ async function measureAll(): Promise<Measured[]> {
   return runPool(tasks, concurrency);
 }
 
+async function measureAndClose(): Promise<Measured[]> {
+  try {
+    return await measureAll();
+  } finally {
+    await Promise.all(servers.map((server) => server.close()));
+  }
+}
+
 // fail は process.exit で終わり finally を飛ばすので、preview を止めてから失敗にする
-const results = await measureAll()
-  .finally(() => {
-    for (const preview of previews) {
-      preview.kill();
-    }
-  })
-  .catch((error: unknown) => fail(error instanceof Error ? error.message : String(error)));
+const results = await measureAndClose().catch((error: unknown) =>
+  fail(error instanceof Error ? error.message : String(error)),
+);
 
 const title = heading(results[0]?.run.report.lighthouseVersion ?? LIGHTHOUSE);
 const [first, second] = targets.map((target) =>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { hideModColumns } from "@/features/library/viewer/mod-columns";
 import { activeMods } from "@/features/settings/mod-settings";

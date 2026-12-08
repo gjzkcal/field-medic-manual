@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { formatPath, parsePath, replay, type FlowLookup } from "@/features/triage/runner";
 import type { Flow } from "@/features/triage/schema";

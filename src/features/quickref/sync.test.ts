@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { QuickrefSource } from "@/features/quickref/bundle";
 import { syncQuickref, type QuickrefSyncDeps } from "@/features/quickref/sync";

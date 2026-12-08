@@ -4,7 +4,9 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { SyncStore } from "@/features/sync/store";
 
 export type SyncedLoad<T> =
-  { status: "loading" } | { status: "ready"; value: T } | { status: "error"; error: unknown };
+  | { status: "loading" }
+  | { status: "ready"; value: T }
+  | { status: "error"; error: unknown };
 
 /**
  * key: 何を読んでいるか（文書の id など）。変わったら読み終わるまで loading にする（前の文書を出さないため）。

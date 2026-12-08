@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { prefHref, prefKey, samePrefTarget } from "@/features/prefs/targets";
 import type { PrefTarget } from "@/lib/bindings/PrefTarget";

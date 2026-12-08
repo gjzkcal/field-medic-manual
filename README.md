@@ -120,9 +120,12 @@ pnpm build:web && pnpm lighthouse:web               # Web 版の全ページの 
 pnpm lighthouse:web --url https://gjzkcal.github.io/field-medic-manual/  # 公開中の Web 版の Performance を測る
 pnpm build:web && pnpm lighthouse:web --performance  # 手元のビルドの Performance を測る（変更の前後を比べるため）
 gh workflow run lighthouse-compare.yml --ref <ブランチ>  # GitHub 上で、ブランチと main の Performance を比べる（結果は Actions のジョブの概要）
-pnpm lint && pnpm test                              # 確認
+pnpm format                                         # 整形
+pnpm lint && pnpm test                              # 確認（型の検査・lint・整形のずれ、テスト）
 cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
 ```
+
+画面側の整形・lint・テスト・ビルドは [Vite+](https://viteplus.dev/)（`vp`。Vite・Vitest・Oxlint・Oxfmt をまとめたもの）で動かします。設定は `vite.config.ts` に、lint の規則は `lint.config.ts`、整形の設定は `fmt.config.ts` にあります。型の検査は `tsc -b` です。
 
 スマホでの確認: `pnpm dev:web:lan` などが表示する Network の URL（`https://<PC の IP>:1430/field-medic-manual/`、preview は 4173）を、同じ Wi-Fi のスマホのブラウザで開きます。証明書は自己署名なので警告が出ます（iPhone の Safari では「詳細を表示」→「この Web サイトを閲覧」）。初回の起動で Windows のファイアウォールが Node.js の通信の許可を求めたら、プライベート ネットワークだけを許可してください。LAN の他の端末から開発サーバーに届くようになるので、確認が終わったら止めてください。
 

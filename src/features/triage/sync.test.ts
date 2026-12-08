@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { FlowSource } from "@/features/triage/bundle";
 import { syncFlows, type FlowSyncDeps } from "@/features/triage/sync";

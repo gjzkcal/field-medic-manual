@@ -1,5 +1,5 @@
 // デスクトップ版の src-tauri/src/db/text.rs のテストを移したもの。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { MAX_QUERY_CHARS } from "@/features/search/limits";
 import { MARK_END, MARK_START } from "@/features/search/snippet";

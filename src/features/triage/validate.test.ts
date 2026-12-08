@@ -1,5 +1,5 @@
 // V1〜V9（意味は validate.ts の IssueCode）の正常系と異常系。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { parseFlow, type Flow } from "@/features/triage/schema";
 import {

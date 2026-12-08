@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { mirrorBundled, type BundledEntry, type StoredEntry } from "@/features/sync/mirror";
 import { emptySyncResult } from "@/features/sync/result";

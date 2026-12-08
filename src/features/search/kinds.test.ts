@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { hitKey, searchKind } from "@/features/search/kinds";
 import type { SearchHit } from "@/lib/bindings/SearchHit";

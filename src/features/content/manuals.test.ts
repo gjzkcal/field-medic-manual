@@ -1,6 +1,6 @@
 // 原稿の検査。content/manuals/ の原稿を直したら `pnpm test` で確かめる。
 // アプリと同じ bundle.ts（import.meta.glob）から読むので、同梱のされ方も一緒に確かめられる。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { bundledManuals, readBundledData } from "@/features/content/bundle";
 import { convertManual } from "@/features/content/markdown";

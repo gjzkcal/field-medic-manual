@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { MARK_END, MARK_START, splitSnippet } from "@/features/search/snippet";
 

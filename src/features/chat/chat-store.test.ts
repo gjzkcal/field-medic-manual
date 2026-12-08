@@ -1,6 +1,6 @@
 import { Channel } from "@tauri-apps/api/core";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { useAiSettings } from "@/features/chat/ai-settings";
 import { useChatStore } from "@/features/chat/chat-store";

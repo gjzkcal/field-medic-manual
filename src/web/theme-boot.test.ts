@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { VIEWER_SETTINGS_KEY } from "@/features/settings/viewer-settings";
 import { LOCAL_SETTINGS_PREFIX } from "@/web/storage-keys";

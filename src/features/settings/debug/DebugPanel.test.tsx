@@ -1,6 +1,6 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { MARK_END, MARK_START } from "@/features/search/snippet";
 import { DebugPanel } from "@/features/settings/debug/DebugPanel";

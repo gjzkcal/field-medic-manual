@@ -1,6 +1,6 @@
 // クイック表の原稿の検査。content/quickref.yaml を直したら `pnpm test` で確かめる。
 // アプリと同じ bundle.ts（import.meta.glob）から読むので、同梱のされ方も一緒に確かめられる。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { meetsModConditions } from "@/features/settings/mod-conditions";
 import { bundledQuickref, readQuickrefSource } from "@/features/quickref/bundle";

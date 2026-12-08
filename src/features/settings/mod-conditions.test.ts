@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { conditionLabel, meetsModConditions } from "@/features/settings/mod-conditions";
 import { activeMods } from "@/features/settings/mod-settings";

@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_OVERLAY_SETTINGS } from "@/features/settings/overlay-settings";
 import { contrast, over, parseColor, type Rgba, withAlpha } from "@/test/color";

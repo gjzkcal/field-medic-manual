@@ -1,5 +1,5 @@
 // デスクトップ版の検索のテスト（src-tauri/src/db/search.rs）のうち、FTS5 に固有でないものを移したもの。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { MARK_START } from "@/features/search/snippet";
 import type { NormalizedDoc } from "@/features/content/types";

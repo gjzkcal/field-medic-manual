@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { DUMMY_SOURCE_PREFIX, makeDummyDocs } from "@/features/settings/debug/dummy";
 

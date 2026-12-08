@@ -1,5 +1,5 @@
 // 計算が原稿の表と同じ値を出すことを確かめる。原稿か content/medication.yaml の片方だけを直すと、ここで落ちる。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { bundledManuals, readBundledData } from "@/features/content/bundle";
 import { convertManual } from "@/features/content/markdown";
