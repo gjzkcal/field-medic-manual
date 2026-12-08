@@ -1,7 +1,7 @@
 // 「N 本まで OK まで」の線の計算を、ACE の心拍数・血圧・状態の判定を 1 s ごとに進めた計算と突き合わせる。
 // 線の計算は心拍数が目標に追いつくまでの遅れを無視しているので、時間をずらして打った場合にずれないかをここで確かめる。
 // 式は ACE Medical Circulation（acemod/ACE-Anvil）を写したもの。血液 100%、出血なしの場合だけを扱う。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { overdoseLimit, safeAtMs } from "@/features/casualties/overdose";
 import { loadMedication } from "@/features/medication/bundle";

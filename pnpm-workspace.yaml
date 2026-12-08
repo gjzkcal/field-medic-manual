@@ -5,3 +5,10 @@ overrides:
   # どれも new Minimatch(…).match() と minimatch() だけを使い、v11 で消えた makeRe などは呼ばないので 11 に寄せる。
   # これらが ^11 を許すようになったら、この上書きは外す
   "minimatch@>=7.0.0 <11.0.1": ^11.0.5
+  # @tailwindcss/vite・@vitejs/plugin-react などが読む vite も、vite-plus が同梱するものにそろえる。
+  # 別の vite が入ると、プラグインと vp dev・vp build が別々の vite を読む
+  vite@*: "catalog:"
+# vite-plus は vite（の中身の @voidzero-dev/vite-plus-core）の版を固定して同梱するので、ここで両方の版を並べて書き、一緒に上げる
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0

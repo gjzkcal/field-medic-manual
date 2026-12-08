@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { hrefForMode, mainHrefOf } from "@/features/overlay/overlay-mode";
 import type { PrefItem } from "@/lib/bindings/PrefItem";

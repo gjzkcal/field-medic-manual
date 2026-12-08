@@ -1,5 +1,5 @@
 // Web 版の実装（tauri.web.ts）が、デスクトップ版（tauri.ts）の代わりに使えることを確かめる。
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { bundledManuals } from "@/features/content/bundle";
 import { bundledFlows, flowIdOfFileName } from "@/features/triage/bundle";

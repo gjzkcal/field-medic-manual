@@ -8,10 +8,17 @@ import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import type { Alias, HtmlTagDescriptor, Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import {
+  defineConfig,
+  type Alias,
+  type HtmlTagDescriptor,
+  type Plugin,
+  lazyPlugins,
+} from "vite-plus";
 import { z } from "zod";
 
+import { fmtConfig } from "./fmt.config.ts";
+import { lintConfig } from "./lint.config.ts";
 import { APP_NAME, pageTitle } from "./src/app/page-title.ts";
 import { WEB_BASE } from "./src/lib/web-site.ts";
 import { pageDataParts } from "./src/web/page-data.ts";
@@ -402,12 +409,15 @@ export default defineConfig(({ mode, command }) => {
   ];
 
   return {
-    plugins: [
+    lint: lintConfig,
+    fmt: fmtConfig,
+    // vp lint・vp fmt は lint・fmt を読むためだけに設定を評価する。そのときはプラグインを作らず、Tailwind などを読み込まない
+    plugins: lazyPlugins(() => [
       react(),
       tailwindcss(),
       webStorePlugin(web && command === "build"),
       ...(web ? [webPlugin()] : []),
-    ],
+    ]),
     resolve: { alias },
     ...(web
       ? {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { FlowNode } from "@/features/triage/schema";
 import { marchOf } from "@/features/triage/view/march";

@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import type { JSX } from "react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { router } from "@/app/router";
 import { RouteErrorPage } from "@/components/RouteErrorPage";

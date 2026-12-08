@@ -45,7 +45,7 @@ jobs:
         with:
           predicate-quantifier: some-with-excludes
           # 画面側のテストは src-tauri の about.toml・tauri.conf.json・Cargo.toml・Cargo.lock を読み、
-          # Prettier は src-tauri の JSON も確かめるので、画面側は「全部から Rust だけのファイルを除いたもの」にする。
+          # vp fmt は src-tauri の JSON の整形も確かめるので、画面側は「全部から Rust だけのファイルを除いたもの」にする。
           # Web 版は同義語の初期値をマイグレーションの SQL から読むので、SQL は画面側にも含める
           filters: |
             frontend:
@@ -55,7 +55,7 @@ jobs:
               - '!src-tauri/icons/**'
               - '!src-tauri/.cargo/**'
               - '!src-tauri/rust-toolchain.toml'
-              # GitHub の画面でだけ使い、ビルドにもテストにも読まれない。整形は手元の pnpm format と、次に画面側が走ったときの Prettier で確かめる
+              # GitHub の画面でだけ使い、ビルドにもテストにも読まれない。整形は手元の pnpm format と、次に画面側が走ったときの vp fmt で確かめる
               - '!.github/ISSUE_TEMPLATE/**'
               - '!.github/pull_request_template.md'
             rust:

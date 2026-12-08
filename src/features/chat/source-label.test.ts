@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { sourceKind, sourceLabel, type SourceLookups } from "@/features/chat/source-label";
 import type { DocOutline } from "@/lib/bindings/DocOutline";

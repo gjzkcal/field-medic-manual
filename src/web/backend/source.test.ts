@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { NormalizedAsset } from "@/features/content/types";
 import { CONVERT_TIMEOUT_MS } from "@/test/samples";

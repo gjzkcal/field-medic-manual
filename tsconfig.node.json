@@ -5,5 +5,5 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "prettier.config.ts"]
+  "include": ["vite.config.ts", "lint.config.ts", "fmt.config.ts"]
 }

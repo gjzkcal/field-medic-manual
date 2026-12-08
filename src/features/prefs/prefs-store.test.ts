@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { refreshPrefs, toggleFavorite, usePrefs } from "@/features/prefs/prefs-store";
 import type { PrefItem } from "@/lib/bindings/PrefItem";

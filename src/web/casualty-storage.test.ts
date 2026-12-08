@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { Casualty } from "@/lib/bindings/Casualty";
 import type { CasualtyOp } from "@/lib/bindings/CasualtyOp";

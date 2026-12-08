@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { emptySyncResult } from "@/features/sync/result";
 import { createBundledSync, type SyncState } from "@/features/sync/store";

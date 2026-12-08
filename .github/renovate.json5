@@ -144,17 +144,22 @@
       group: { commitMessageTopic: "Tauri を{{#unless commitMessageExtra}}更新{{/unless}}" },
     },
     {
+      // vite-plus は vite（中身は @voidzero-dev/vite-plus-core。pnpm-workspace.yaml のカタログ）を同じ版に固定して同梱するので、
+      // 両方を 1 つの PR で上げる。整形・lint・テスト・ビルドの道具がまとめて変わり、配布物にも効くので、
+      // ほかの npm の依存と分けて PR を見てからマージする
+      matchPackageNames: ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      groupName: "Vite+",
+      groupSlug: "vite-plus",
+      group: { commitMessageTopic: "Vite+ を{{#unless commitMessageExtra}}更新{{/unless}}" },
+    },
+    {
       // lint と test で壊れたと分かる開発用ツールの小さな更新だけ、CI が通れば自動でマージする。
-      // vite・tailwind・@vitejs/plugin-react は配布物に効くのに CI がビルドまでは確かめないので、ここに入れない
+      // vite-plus（vite を同梱）・tailwind・@vitejs/plugin-react は配布物に効くのに CI がビルドまでは確かめないので、ここに入れない
       matchManagers: ["npm"],
       matchDepTypes: ["devDependencies"],
       matchUpdateTypes: ["minor", "patch"],
       matchPackageNames: [
-        "oxlint",
         "@eslint-react/**",
-        "prettier",
-        "prettier-plugin-*",
-        "vitest",
         "@testing-library/**",
         "jsdom",
         "@types/**",
@@ -162,7 +167,7 @@
         "shadcn",
       ],
       groupName: "開発用ツール",
-      // monorepo のプリセット（vitest など）の groupSlug が残らないよう、ブランチ名も上書きする
+      // monorepo のプリセット（@testing-library など）の groupSlug が残らないよう、ブランチ名も上書きする
       groupSlug: "dev-tools",
       group: { commitMessageTopic: "開発用ツールを{{#unless commitMessageExtra}}更新{{/unless}}" },
       automerge: true,
@@ -170,19 +175,12 @@
       platformAutomerge: false,
     },
     {
-      // oxlint-tsgolint は TypeScript の特定の版の上に作られ、版の番号もそれに合わせて付く（7.0.2006 は TypeScript 7.0.2 用）。
-      // tsc と lint の型の解釈がずれないよう、まとめて 1 つの PR で上げる。lint と test で壊れたと分かるので自動でマージする。
       // package.json では、tsc の 7.0 を @typescript/native（中身は typescript）、TypeScript の JS の API を使う
       // @eslint-react 向けの 6.0 を typescript（中身は @typescript/typescript6）という別名で入れているので、両方の名前を書く。
-      // 7.1 は tsgolint が対応してから、手でここと package.json の ~ を変えて上げる
+      // 型の検査（tsc -b）と test で壊れたと分かるので自動でマージする。
+      // 型を使う lint は vite-plus が同梱する tsrs-lint（TypeScript 7 の Rust 版）で動き、その版は Vite+ の更新で上がる
       matchManagers: ["npm"],
-      matchPackageNames: [
-        "typescript",
-        "@typescript/native",
-        "@typescript/typescript6",
-        "oxlint-tsgolint",
-      ],
-      allowedVersions: "<7.1",
+      matchPackageNames: ["typescript", "@typescript/native", "@typescript/typescript6"],
       groupName: "TypeScript",
       groupSlug: "typescript",
       group: { commitMessageTopic: "TypeScript を{{#unless commitMessageExtra}}更新{{/unless}}" },

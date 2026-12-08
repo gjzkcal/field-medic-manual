@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { AnchorAllocator } from "@/features/content/anchor";
 import { sectionsFromHtml } from "@/features/content/document";
