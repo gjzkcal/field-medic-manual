@@ -2,10 +2,10 @@
 title: 出血と止血
 mod: core
 channel: dev
-mod_version: "1.5.42"
-ace_commit: "b3db2126"
-game_version: "1.9.0.37"
-verified_at: 2026-11-27
+mod_version: "1.5.44"
+ace_commit: "d8b64e3b"
+game_version: "1.9.0.42"
+verified_at: 2026-12-27
 tags: [出血]
 order: 30
 category: 処置
@@ -32,7 +32,7 @@ category: 処置
 | 止血帯・生理食塩水の表示 | 本体の診察画面の表示（ACE は変えない） |
 
 - 止血帯で止めた傷も、出血の扱いは残る（[止血帯](tourniquet.md)）。そのため「出血中」の判定（血液が回復しない、Circulation なしではエピネフリンを使えない）は、包帯を巻くまで消えない。
-- 数値は本体（1.9.0.37）の診察画面の閾値。表示される語句は本体の翻訳による。
+- 数値は本体（1.9.0.42）の診察画面の閾値。表示される語句は本体の翻訳による。
 
 ### Circulation を入れている場合
 <!-- mods: circulation -->

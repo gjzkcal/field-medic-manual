@@ -2,10 +2,10 @@
 title: 設定の一覧
 mod: general
 channel: dev
-mod_version: "1.5.42"
-ace_commit: "b3db2126"
-game_version: "1.9.0.37"
-verified_at: 2026-11-27
+mod_version: "1.5.44"
+ace_commit: "d8b64e3b"
+game_version: "1.9.0.42"
+verified_at: 2026-12-27
 tags: [管理者向け]
 order: 520
 category: 管理者向け
@@ -112,9 +112,6 @@ category: 管理者向け
 | `m_fHypoxicMetabolismSpO2` | 75 | 消費と呼吸商が低酸素の値になる SpO2（%）。初期値との間は直線で補間する |
 | `m_fDefaultPalvCO2KPA` | 5.21 | 肺胞の二酸化炭素の初期値（kPa） |
 | `m_bPaCO2Enabled` | true | 効かない（[効かない設定](server-settings.md#効かない設定)） |
-
-> [!NOTE]
-> 公式ドキュメントとの違い: ドキュメントでは `m_fCPRPassiveVentilationRateBPM` の既定値が 0.3 だが、スクリプトの既定値は 0.5。ミッションヘッダーにドキュメントの雛形をそのまま書くと 0.3 になり、CPR 中の換気が減る。
 
 - 例: `"m_ACE_Medical_Breathing": {"m_fVomitChancePerMinute": 0}` だけを書くと、嘔吐は起きず、ほかは既定値のままとみられる（Breathing の項目はすべて既定値があるので安全）。
 - `m_fPneumothoraxArrestEnabled` を false にすると、気胸が上限に達しても心停止しない。ただし悪化の判定もそこで止まる。

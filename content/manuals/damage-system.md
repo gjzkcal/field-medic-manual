@@ -2,10 +2,10 @@
 title: ダメージの仕組み
 mod: core
 channel: dev
-mod_version: "1.5.42"
-ace_commit: "b3db2126"
-game_version: "1.9.0.37"
-verified_at: 2026-11-27
+mod_version: "1.5.44"
+ace_commit: "d8b64e3b"
+game_version: "1.9.0.42"
+verified_at: 2026-12-27
 tags: [出血, 意識]
 order: 415
 category: システム
