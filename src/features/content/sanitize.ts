@@ -56,7 +56,12 @@ export interface SanitizedHtml {
  * 文字列ではなく DOM で返し、innerHTML を使わずにそのまま差し込めるようにする。
  */
 export function sanitizeToFragment(dirty: string): DocumentFragment {
-  return DOMPurify.sanitize(dirty, { ...CONFIG, RETURN_DOM_FRAGMENT: true });
+  const fragment = DOMPurify.sanitize(dirty, { ...CONFIG, RETURN_DOM_FRAGMENT: true });
+  // null は XHTML として解析できない入力のときだけで、HTML では起きない。空の本文を返すと、原稿が空のまま保存されても気づけない
+  if (fragment === null) {
+    throw new Error("HTML を無害化できませんでした");
+  }
+  return fragment;
 }
 
 export function sanitizeHtml(dirty: string): SanitizedHtml {
