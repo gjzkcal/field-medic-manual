@@ -2,10 +2,10 @@
 title: メトプロロール
 mod: circulation
 channel: dev
-mod_version: "1.5.42"
-ace_commit: "b3db2126"
-game_version: "1.9.0.37"
-verified_at: 2026-11-27
+mod_version: "1.5.44"
+ace_commit: "d8b64e3b"
+game_version: "1.9.0.42"
+verified_at: 2026-12-27
 tags: [薬・物品]
 order: 170
 category: 物品

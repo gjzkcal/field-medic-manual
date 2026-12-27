@@ -10,44 +10,44 @@
 # 次の行は JSON Schema。VS Code で開くと、キーの補完と書き間違いの表示が効く
 $schema: ./target-version.v1.schema.json
 channel: dev
-verifiedAt: "2026-11-27"
+verifiedAt: "2026-12-27"
 ace:
-  tag: v1.5.0-dev42
-  commit: b3db2126
-  committedAt: "2026-11-25T15:55:02-05:00"
-game: "1.9.0.37"
+  tag: v1.5.0-dev44
+  commit: d8b64e3b
+  committedAt: "2026-12-16T23:21:47+01:00"
+game: "1.9.0.42"
 workshop:
   - name: ACE Core Dev
     id: "65AD7D0D9941A380"
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:09:57Z"
+    version: "1.5.45"
+    publishedAt: "2026-12-17T18:59:17Z"
   - name: ACE Medical Core Dev
     id: "6586079789278413"
     mod: core
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:12:38Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:42:52Z"
   - name: ACE Medical Hitzones Dev
     id: "65B343F799FB521B"
     mod: hitzones
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:12:56Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:43:06Z"
   - name: ACE Medical Circulation Dev
     id: "65AD7D4F994EA327"
     mod: circulation
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:12:18Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:42:37Z"
   - name: ACE Medical Breathing Dev
     id: "671F73D99978B4F2"
     mod: breathing
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:11:51Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:42:17Z"
   - name: ACE Medical AI Dev
     id: "6A1AF6DD9938A580"
     mod: ai
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:11:33Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:42:03Z"
   - name: ACE All in One Dev
     id: "65AD7BE594439A52"
     mod: general
-    version: "1.5.42"
-    publishedAt: "2026-11-25T21:08:01Z"
+    version: "1.5.44"
+    publishedAt: "2026-12-16T22:38:41Z"
