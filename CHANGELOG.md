@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
 ### Added
 
 - マニュアルの節へのリンクをコピーできるようにしました。見出しにマウスを載せると（スマホでは常に）横に出るボタンと、目次の各項目のボタンで、その節へのリンクを写せます。上の帯のボタンでは、マニュアル全体へのリンクを写せます。デスクトップ版（小窓を含む）で写しても Web 版の URL になるので、Discord などに貼れば、アプリを入れていない仲間もブラウザでその節を開けます。
@@ -343,7 +345,8 @@
 - 設定の「使っている MOD」に合わせて、フローとクイック表の内容が切り替わります。
 - 起動時に新しい版を確かめ、自動で更新できます。
 
-[Unreleased]: https://github.com/gjzkcal/field-medic-manual/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/gjzkcal/field-medic-manual/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/gjzkcal/field-medic-manual/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/gjzkcal/field-medic-manual/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/gjzkcal/field-medic-manual/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/gjzkcal/field-medic-manual/compare/v0.6.0...v0.7.0
