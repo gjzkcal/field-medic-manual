@@ -11,4 +11,4 @@ overrides:
 # vite-plus は vite（の中身の @voidzero-dev/vite-plus-core）の版を固定して同梱するので、ここで両方の版を並べて書き、一緒に上げる
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vite-plus: 1.9.0
+  vite-plus: 1.12.0
