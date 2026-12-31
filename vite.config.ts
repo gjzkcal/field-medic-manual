@@ -436,7 +436,7 @@ export default defineConfig(({ mode, command }) => {
       port: web ? 1430 : 1420,
       strictPort: true,
       host: host ?? false,
-      ...(host === undefined ? {} : { hmr: { protocol: "ws", host, port: 1421 } }),
+      ...(host === undefined ? {} : { ws: { protocol: "ws", host, port: 1421 } }),
       watch: {
         // Rust 側の変更は tauri CLI が監視するため、Vite では二重に反応させない
         ignored: ["**/src-tauri/**"],
