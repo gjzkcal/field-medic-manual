@@ -41,6 +41,11 @@ export function parseModSettings(value: unknown): ModSettings {
   return { enabled: SELECTABLE_MODS.filter((mod) => chosen.has(mod)) };
 }
 
+/** どちらも parseModSettings が決まった順に並べているので、順に比べる */
+function sameMods(a: ModSettings, b: ModSettings): boolean {
+  return a.enabled.length === b.enabled.length && a.enabled.every((mod, i) => mod === b.enabled[i]);
+}
+
 /** branch ノードの判定に使う、有効な MOD の集合 */
 export function activeMods(settings: ModSettings): ActiveMods {
   return new Set<ModTarget>([...ALWAYS_ACTIVE_MODS, ...settings.enabled]);
@@ -79,7 +84,11 @@ export const useModSettings = create<ModSettingsState>()((set, get) => ({
 /** 起動時と、小窓を出すたびに読む（設定はメインの設定画面で変えるため）。読めなければ既定値のまま。 */
 export async function loadModSettings(): Promise<void> {
   try {
-    useModSettings.setState({ settings: parseModSettings(await settingsGet(MODS_KEY)) });
+    const settings = parseModSettings(await settingsGet(MODS_KEY));
+    // 小窓は出すたびに読み直す。同じ値で置き換えると、開いている本文が作り直され、検索語のハイライトなどが消える
+    if (!sameMods(settings, useModSettings.getState().settings)) {
+      useModSettings.setState({ settings });
+    }
   } catch (error: unknown) {
     useModSettings.setState({ storageError: errorMessage(error) });
   }

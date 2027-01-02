@@ -17,24 +17,48 @@ interface RelatedLinksProps {
   /** `doc:` / `flow:` / `quickref:` / `https://` の書式（解釈は triage/links.ts） */
   links: readonly string[];
   /** flow: のリンクの名前を引く。引けなければ id で出す */
-  flowTitle?: (flowId: string) => string | undefined;
+  flowTitle?: ((flowId: string) => string | undefined) | undefined;
+}
+
+interface RelatedLinkListProps extends RelatedLinksProps {
+  /** マニュアルのリンクの名前と移り先を引く */
+  outline: readonly DocOutline[];
+  /** クイック表のリンクの名前を引く */
+  quickrefRows: readonly QuickrefRow[];
+}
+
+/** 関連リンク。名前を引くのに要る目次とクイック表を、自分で読む。 */
+export function RelatedLinks({ links, flowTitle }: RelatedLinksProps): JSX.Element {
+  const outline = useOutline();
+  // クイック表の症状はリンクがあるときだけ読む（フローの多くはクイック表を指さないため）
+  const quickref = useQuickrefTable(links.some((text) => parseFlowLink(text)?.kind === "quickref"));
+  return (
+    <RelatedLinkList
+      links={links}
+      flowTitle={flowTitle}
+      outline={outline}
+      quickrefRows={quickref.status === "ready" ? quickref.table.rows : []}
+    />
+  );
 }
 
 /**
  * 原稿（フローの action / end、クイック表の行）の関連リンク。
  * マニュアルはビューアへ、フローは実行画面へ、クイック表は該当の行へ、外部は既定のブラウザで開く。
+ * いくつも並べる画面では、目次を並べた数だけ読まないよう、画面で 1 回読んで渡す。
  */
-export function RelatedLinks({ links, flowTitle }: RelatedLinksProps): JSX.Element | null {
-  const outline = useOutline();
+export function RelatedLinkList({
+  links,
+  flowTitle,
+  outline,
+  quickrefRows,
+}: RelatedLinkListProps): JSX.Element | null {
   const navigate = useNavigate();
   const [notice, setNotice] = useState<string | null>(null);
   const parsed = links.flatMap((text) => {
     const link = parseFlowLink(text);
     return link === null ? [] : [{ text, link }];
   });
-  // クイック表の症状はリンクがあるときだけ読む（フローの多くはクイック表を指さないため）
-  const quickref = useQuickrefTable(parsed.some(({ link }) => link.kind === "quickref"));
-  const quickrefRows = quickref.status === "ready" ? quickref.table.rows : [];
   if (parsed.length === 0) {
     return null;
   }

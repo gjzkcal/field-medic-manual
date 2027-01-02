@@ -1,11 +1,15 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DocPage } from "@/features/library/DocPage";
-import { DEFAULT_MOD_SETTINGS, useModSettings } from "@/features/settings/mod-settings";
+import {
+  DEFAULT_MOD_SETTINGS,
+  loadModSettings,
+  useModSettings,
+} from "@/features/settings/mod-settings";
 import type { DocDetail } from "@/lib/bindings/DocDetail";
 import type { DocOutline } from "@/lib/bindings/DocOutline";
 import type { Section } from "@/lib/bindings/Section";
@@ -189,6 +193,7 @@ const OUTLINE: DocOutline[] = [
 
 const opened: unknown[] = [];
 const revoked: string[] = [];
+let savedMods: unknown = null;
 
 function scrollTo(): void {
   // 位置の計算は jsdom ではできないので、呼べることだけを確かめる
@@ -198,6 +203,7 @@ beforeEach(() => {
   useModSettings.setState({ settings: DEFAULT_MOD_SETTINGS });
   opened.length = 0;
   revoked.length = 0;
+  savedMods = null;
   // jsdom にない API の代わり（Blob URL、要素のスクロール、要素の大きさの監視）
   let n = 0;
   Object.defineProperty(URL, "createObjectURL", {
@@ -239,6 +245,8 @@ beforeEach(() => {
         return OUTLINE;
       case "asset_get":
         return new ArrayBuffer(1);
+      case "settings_get":
+        return savedMods;
       case "plugin:opener|open_url":
         opened.push(args);
         return null;
@@ -530,6 +538,21 @@ describe("DocPage", () => {
       expect(router.state.location.search).toBe("");
     });
     expect(highlights.has("search-hit")).toBe(false);
+  });
+
+  it("使っている MOD を読み直しても、変わっていなければ本文を差し替えない", async () => {
+    // 小窓は出すたびに読み直す。差し替えると、検索語のハイライトと表の横スクロールの位置が失われる
+    savedMods = { enabled: ["circulation"] };
+    await loadModSettings();
+    renderDoc("/doc/d1");
+    const cell = await screen.findByRole("cell", { name: "Class I" });
+
+    await act(loadModSettings);
+    expect(screen.getByRole("cell", { name: "Class I" })).toBe(cell);
+
+    savedMods = { enabled: ["circulation", "breathing"] };
+    await act(loadModSettings);
+    expect(useModSettings.getState().settings.enabled).toStrictEqual(["circulation", "breathing"]);
   });
 
   it("設定の MOD に合わない節を外し、合う節は見出しの代わりにラベルで出し、スイッチですべて出す", async () => {
