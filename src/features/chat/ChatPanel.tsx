@@ -40,6 +40,7 @@ import { ChatMarkdown } from "@/features/chat/ChatMarkdown";
 import { keepAliveDelayMs } from "@/features/chat/keep-alive";
 import {
   ChatPromptInput,
+  type ChatInputStatus,
   MAX_QUESTION_CHARS,
   type ChatPromptInputHandle,
 } from "@/features/chat/ChatPromptInput";
@@ -336,8 +337,7 @@ function ChatPanel(): JSX.Element {
             )}
             <ChatPromptInput
               ref={inputRef}
-              busy={busy || !ready}
-              answering={answering}
+              status={inputStatus({ answering, busy, ready })}
               settingsPending={settingsPending}
               onSend={handleSend}
               onStop={() => {
@@ -349,6 +349,25 @@ function ChatPanel(): JSX.Element {
       )}
     </div>
   );
+}
+
+function inputStatus({
+  answering,
+  busy,
+  ready,
+}: {
+  answering: boolean;
+  busy: boolean;
+  ready: boolean;
+}): ChatInputStatus {
+  if (answering) {
+    return "awaitingAnswer";
+  }
+  // 回答中に原稿を読み直しても、回答は止められるようにしておく
+  if (busy) {
+    return "running";
+  }
+  return ready ? "idle" : "loading";
 }
 
 function KeyMissing({ unavailable }: { unavailable: boolean }): JSX.Element {

@@ -63,10 +63,17 @@ export interface ChatPromptInputHandle {
   focus: () => void;
 }
 
+/**
+ * 入力欄の状態。送れない理由によって出すボタンが違うので、「送れない」を 1 つの boolean にまとめない。
+ * - loading: 原稿の読み込み中。止める回答がないので、止めるボタンは出さない
+ * - idle: 質問を送れる
+ * - running: 回答中。止められる
+ * - awaitingAnswer: AI が聞き返していて、入力欄の文を答えとして送る
+ */
+export type ChatInputStatus = "loading" | "idle" | "running" | "awaitingAnswer";
+
 interface ChatPromptInputProps {
-  busy: boolean;
-  /** AI が聞き返していて、入力欄の文を答えとして送るとき */
-  answering: boolean;
+  status: ChatInputStatus;
   /** 会話の途中で設定を変えた（次の会話から効く） */
   settingsPending: boolean;
   onSend: (text: string, images: PreparedImage[]) => void;
@@ -76,8 +83,7 @@ interface ChatPromptInputProps {
 
 /** 質問の入力欄。Enter で送り、Shift+Enter で改行する。画像は貼り付け・ドラッグ・ボタンで付ける。 */
 export function ChatPromptInput({
-  busy,
-  answering,
+  status,
   settingsPending,
   onSend,
   onStop,
@@ -100,8 +106,9 @@ export function ChatPromptInput({
     },
   }));
 
+  const answering = status === "awaitingAnswer";
   // 回答の途中でも、聞き返しへの答えは送れる
-  const canSend = text.trim() !== "" && (!busy || answering);
+  const canSend = text.trim() !== "" && (status === "idle" || answering);
 
   async function addFiles(files: readonly File[]): Promise<void> {
     setError(null);
@@ -300,7 +307,7 @@ export function ChatPromptInput({
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          {busy && !answering ? (
+          {status === "running" ? (
             <InputGroupButton
               size="icon-sm"
               variant="default"
