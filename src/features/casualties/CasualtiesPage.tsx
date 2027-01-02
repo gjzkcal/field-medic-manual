@@ -1,6 +1,7 @@
 // 負傷者の記録。メイン・小窓・Web 版で同じ画面を使う。
 import { ChevronDownIcon, PlusIcon, Undo2Icon } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -433,6 +434,10 @@ function CasualtyPanel({
   const [chartDrugs, setChartDrugs] = useState<readonly DrugId[]>([]);
   const shownForecasts = forecasts.filter((f) => chartDrugs.includes(f.drug));
   const overdoseLine = useViewerSettings((s) => s.settings.overdoseLine);
+  // 描くたびに新しい関数を渡すと、薬のカードの memo が効かず、1000 点を超えるグラフも描き直す
+  const openChart = useCallback((drug: DrugId) => {
+    setChartDrugs([drug]);
+  }, []);
 
   function record(entry: CasualtyEntry): void {
     void applyCasualtyOp({ op: "add_record", casualtyId: casualty.id, entry });
@@ -477,9 +482,7 @@ function CasualtyPanel({
         circulation={circulation}
         overdoseLine={overdoseLine}
         inPain={casualty.inPain}
-        onOpenChart={(drug) => {
-          setChartDrugs([drug]);
-        }}
+        onOpenChart={openChart}
       />
       <History casualty={casualty} onRemove={removeRecord} />
       <Dialog

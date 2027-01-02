@@ -5,11 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { CasualtiesPage } from "@/features/casualties/CasualtiesPage";
 import { useCasualties } from "@/features/casualties/casualty-store";
 import { setClockPaused } from "@/features/casualties/clock";
+import { chartSummary } from "@/features/content/chart-summary";
 import { DEFAULT_MOD_SETTINGS, useModSettings } from "@/features/settings/mod-settings";
 import { DEFAULT_VIEWER_SETTINGS, useViewerSettings } from "@/features/settings/viewer-settings";
 import type { Casualty } from "@/lib/bindings/Casualty";
 import type { CasualtyEntry } from "@/lib/bindings/CasualtyEntry";
 import { axeViolations } from "@/test/axe";
+
+// 薬のグラフが描き直された回数を、グラフの要約を作った回数で数える（動きは変えない）
+vi.mock(import("@/features/content/chart-summary"), { spy: true });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -247,6 +251,22 @@ describe("CasualtiesPage", () => {
     expect(screen.getByText("入れ終わるまで").parentElement?.textContent).toBe(shown);
     fireEvent.click(pause);
     await screen.findByText("50 s");
+  });
+
+  it("記録が変わらない操作では、薬のグラフを描き直さない", async () => {
+    render(<CasualtiesPage />);
+    await addCasualty();
+    press("モルヒネ");
+    const card = await drugCard("モルヒネ");
+    await waitFor(() => {
+      expect(card.querySelector("svg.recharts-surface")).not.toBeNull();
+    });
+    vi.mocked(chartSummary).mockClear();
+
+    const pause = screen.getByRole("switch", { name: "残り時間の自動更新を止める" });
+    fireEvent.click(pause);
+    expect(pause.getAttribute("aria-checked")).toBe("true");
+    expect(chartSummary).not.toHaveBeenCalled();
   });
 
   it("Circulation がなければ、効能を出さず、次を打てるまでのタイマーだけを出す", async () => {

@@ -12,7 +12,7 @@ import {
   TriangleAlertIcon,
   UsersIcon,
 } from "lucide-react";
-import { useState, type JSX, type SyntheticEvent } from "react";
+import { memo, useState, type JSX, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -83,8 +83,15 @@ interface ChatAnswerProps {
   onDecide: (toolUseId: string, approve: boolean) => void;
 }
 
-/** AI の回答。考えている途中・調べた様子・本文・聞き返し・出典・トークン数を、届いた順に出す。 */
-export function ChatAnswer({ turn, onAnswer, onDecide }: ChatAnswerProps): JSX.Element {
+/**
+ * AI の回答。考えている途中・調べた様子・本文・聞き返し・出典・トークン数を、届いた順に出す。
+ * 文字が届くたびに会話の一覧が描き直されるので、memo で、書き終えた前の回答は描き直さない。
+ */
+export const ChatAnswer = memo(function ChatAnswer({
+  turn,
+  onAnswer,
+  onDecide,
+}: ChatAnswerProps): JSX.Element {
   const streaming = turn.state === "streaming";
   const groups = groupItems(turn.items);
   const citations = turnCitations(turn);
@@ -168,7 +175,7 @@ export function ChatAnswer({ turn, onAnswer, onDecide }: ChatAnswerProps): JSX.E
       )}
     </div>
   );
-}
+});
 
 type Group =
   | { kind: "trace"; key: string; items: AnswerItem[] }
