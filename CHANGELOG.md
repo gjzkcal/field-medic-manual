@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2027-01-02
+
 ### Changed
 
 - マニュアルの「炭酸アンモニウム」に、使っても目覚めないときの見分け方を加えました。判定に失敗したときは投薬記録に残らないこと、記録されるのは目覚めた時ではなく判定に成功した時点であること、Breathing を使っていて気道が塞がっている間は Stable でも成功率が 20% に下がることを書いています。「意識不明への対応」と「診察とバイタルの確かめ方」にも要点を足しました。「診察とバイタルの確かめ方」では、注射も含めて、どういうときに投薬記録に残るかをまとめています。
@@ -349,7 +351,8 @@
 - 設定の「使っている MOD」に合わせて、フローとクイック表の内容が切り替わります。
 - 起動時に新しい版を確かめ、自動で更新できます。
 
-[Unreleased]: https://github.com/gjzkcal/field-medic-manual/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/gjzkcal/field-medic-manual/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/gjzkcal/field-medic-manual/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/gjzkcal/field-medic-manual/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/gjzkcal/field-medic-manual/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/gjzkcal/field-medic-manual/compare/v0.7.0...v0.7.1
