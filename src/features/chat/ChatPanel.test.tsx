@@ -301,6 +301,34 @@ describe("ChatPanel", () => {
     expect(reopened).toHaveProperty("value", "モルヒネは何本まで打てる？");
   });
 
+  it("原稿の読み込み中は、止めるボタンを出さず、読み終えるまで送れない", async () => {
+    const backend = mockBackend({});
+    useContentSync.setState({ state: { status: "syncing" } });
+    renderPanel();
+    const input = await screen.findByRole("textbox", { name: "AI への質問" });
+    fireEvent.change(input, { target: { value: "TQ はどこに巻く？" } });
+
+    expect(screen.queryByRole("button", { name: "回答を止める" })).toBeNull();
+    expect(screen.getByRole("button", { name: "質問を送る" })).toHaveProperty("disabled", true);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(backend.send).toHaveLength(0);
+    expect(input).toHaveProperty("value", "TQ はどこに巻く？");
+
+    act(() => {
+      useContentSync.setState({ state: { status: "error", message: "読めません" } });
+    });
+    expect(screen.getByRole("button", { name: "質問を送る" })).toHaveProperty("disabled", false);
+  });
+
+  it("回答中は、送るボタンの代わりに止めるボタンを出す", async () => {
+    mockBackend({ before: [{ type: "text", block: 1, text: "腕か脚に" }], after: [] });
+    renderPanel();
+    await ask("TQ はどこに巻く？");
+
+    expect(await screen.findByRole("button", { name: "回答を止める" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "質問を送る" })).toBeNull();
+  });
+
   it("考えている途中の要約は、既定では閉じておき、押すと開く", async () => {
     mockBackend({
       before: [
