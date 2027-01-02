@@ -36,6 +36,8 @@ function SectionFigures({ docId, anchor }: { docId: string; anchor: string }): J
   const load = useDoc(docId);
   const navigate = useNavigate();
   const mods = useModSettings((s) => s.settings);
+  // 図の後の文が届くたびに描き直される。集合を作り直すと、SectionBody がそのたびに図を作り直す
+  const active = useMemo(() => activeMods(mods), [mods]);
   const assets = load.status === "ready" ? load.doc.assets : null;
   const assetCache = useMemo(() => {
     const mimes = new Map((assets ?? []).map((a) => [a.id, a.mime]));
@@ -61,7 +63,7 @@ function SectionFigures({ docId, anchor }: { docId: string; anchor: string }): J
     <figure className="flex flex-col gap-2 rounded-lg border p-3">
       {/* 図の色と、図を描けたときに代わりの文を隠す CSS は manual-body の下にだけ効く（index.css） */}
       <div className="manual-body text-sm">
-        <SectionBody html={html} resolveAsset={resolveAsset} active={activeMods(mods)} />
+        <SectionBody html={html} resolveAsset={resolveAsset} active={active} />
       </div>
       <figcaption className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1">

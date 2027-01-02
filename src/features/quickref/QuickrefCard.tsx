@@ -4,7 +4,7 @@ import { useId, type JSX } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader } from "@/components/ui/card";
-import { RelatedLinks } from "@/features/content/RelatedLinks";
+import { RelatedLinkList } from "@/features/content/RelatedLinks";
 import { FavoriteButton } from "@/features/prefs/FavoriteButton";
 import { conditionLabel } from "@/features/settings/mod-conditions";
 import { rowElementId } from "@/features/quickref/link";
@@ -15,6 +15,7 @@ import {
   toSeverity,
   type Severity,
 } from "@/features/quickref/severity";
+import type { DocOutline } from "@/lib/bindings/DocOutline";
 import type { QuickrefRow } from "@/lib/bindings/QuickrefRow";
 
 interface QuickrefCardProps {
@@ -25,6 +26,10 @@ interface QuickrefCardProps {
   hiddenByMods: boolean;
   /** 関連リンクのフローの題名を引く（引けなければ id で出る） */
   flowTitle: (flowId: string) => string | undefined;
+  /** 関連リンクのマニュアルの名前と移り先を引く */
+  outline: readonly DocOutline[];
+  /** 関連リンクのクイック表の行の名前を引く */
+  quickrefRows: readonly QuickrefRow[];
 }
 
 /**
@@ -35,6 +40,8 @@ export function QuickrefCard({
   highlighted,
   hiddenByMods,
   flowTitle,
+  outline,
+  quickrefRows,
 }: QuickrefCardProps): JSX.Element {
   const headingId = useId();
   const severity = toSeverity(row.severity);
@@ -94,7 +101,12 @@ export function QuickrefCard({
           {row.notes !== null && (
             <p className="text-sm leading-relaxed text-muted-foreground">{row.notes}</p>
           )}
-          <RelatedLinks links={row.links} flowTitle={flowTitle} />
+          <RelatedLinkList
+            links={row.links}
+            flowTitle={flowTitle}
+            outline={outline}
+            quickrefRows={quickrefRows}
+          />
         </CardContent>
       </Card>
     </article>

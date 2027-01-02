@@ -67,7 +67,7 @@ import { useFlowList } from "@/features/triage/use-flows";
 import type { ChatCitation } from "@/lib/bindings/ChatCitation";
 import type { ChatNotice } from "@/lib/bindings/ChatNotice";
 import type { ChatUsage } from "@/lib/bindings/ChatUsage";
-import { errorMessage, openExternal } from "@/lib/tauri";
+import { docOutline, errorMessage, openExternal } from "@/lib/tauri";
 
 const NOTICE_TEXT: Record<ChatNotice, string> = {
   web_search_disabled:
@@ -477,7 +477,6 @@ function CitationChip({
 }
 
 function useOpenCitation(onError: (message: string) => void): (citation: ChatCitation) => void {
-  const outline = useOutline();
   const navigate = useNavigate();
   return (citation) => {
     if (citation.kind === "web") {
@@ -487,12 +486,21 @@ function useOpenCitation(onError: (message: string) => void): (citation: ChatCit
       return;
     }
     const link = parseFlowLink(citation.source);
-    const href = link === null ? null : internalHref(link, outline);
-    if (href === null) {
-      onError("出典の節が見つかりません");
-    } else {
-      void navigate(href);
-    }
+    // 目次は押したときに読む。回答を書いている間は段落を組み直すたびにチップが作り直されるので、
+    // 出すだけで読むと、そのたびに全文書の目次を読むことになる
+    docOutline().then(
+      (outline) => {
+        const href = link === null ? null : internalHref(link, outline);
+        if (href === null) {
+          onError("出典の節が見つかりません");
+        } else {
+          void navigate(href);
+        }
+      },
+      (error: unknown) => {
+        onError(errorMessage(error));
+      },
+    );
   };
 }
 

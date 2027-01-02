@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isStale } from "@/features/library/stale";
+import { useOutline } from "@/features/library/viewer/use-doc-data";
 import { recordHistory } from "@/features/prefs/prefs-store";
 import {
   categoriesOf,
@@ -103,6 +104,8 @@ function QuickrefBody({ table, compact }: { table: QuickrefTable; compact: boole
     [flows],
   );
   const flowTitle = useCallback((flowId: string) => flowTitles.get(flowId), [flowTitles]);
+
+  const outline = useOutline();
 
   const categories = categoriesOf(table.rows);
   const shown = visibleRows(table.rows, filters, active);
@@ -337,6 +340,8 @@ function QuickrefBody({ table, compact }: { table: QuickrefTable; compact: boole
                 highlighted={row.id === targetId}
                 hiddenByMods={hiddenByMods}
                 flowTitle={flowTitle}
+                outline={outline}
+                quickrefRows={table.rows}
               />
             </li>
           ))}

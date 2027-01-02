@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QuickrefPage } from "@/features/quickref/QuickrefPage";
 import { DEFAULT_MOD_SETTINGS, useModSettings } from "@/features/settings/mod-settings";
+import type { DocOutline } from "@/lib/bindings/DocOutline";
 import type { QuickrefRow } from "@/lib/bindings/QuickrefRow";
 import type { QuickrefTable } from "@/lib/bindings/QuickrefTable";
 import { axeViolations } from "@/test/axe";
@@ -56,6 +57,28 @@ const TABLE: QuickrefTable = {
     row("pain", { category: "薬・物品", symptom: "激しい痛み", severity: 1 }),
   ],
 };
+
+const OUTLINE: DocOutline[] = [
+  {
+    id: "doc-tq",
+    title: "止血帯",
+    sourcePath: "bundle://manuals/tourniquet.md",
+    meta: {
+      modTarget: null,
+      modChannel: null,
+      modVersion: null,
+      verifiedAt: null,
+      tags: [],
+      order: null,
+      category: null,
+      aceCommit: null,
+      gameVersion: null,
+    },
+    headings: [
+      { level: 2, title: "巻く", anchor: "巻く", mods: [], withoutMods: [], hasBody: true },
+    ],
+  },
+];
 
 let history: unknown[] = [];
 const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
@@ -124,6 +147,31 @@ describe("QuickrefPage", () => {
     const steps = within(ptx).getAllByRole("listitem");
     expect(steps.map((s) => s.textContent)).toContain("NCD キットで脱気する");
     expect(within(ptx).getByRole("list", { name: "使う物品" }).textContent).toContain("NCD キット");
+  });
+
+  it("関連ページの名前を出すための目次とクイック表は、カードの数によらず 1 回だけ読む", async () => {
+    const calls: string[] = [];
+    mockIPC((cmd) => {
+      calls.push(cmd);
+      if (cmd === "quickref_list") {
+        return {
+          ...TABLE,
+          rows: TABLE.rows.map((r) => ({
+            ...r,
+            links: ["doc:tourniquet.md#巻く", "quickref:limb"],
+          })),
+        };
+      }
+      return cmd === "doc_outline" ? OUTLINE : null;
+    });
+    renderPage();
+
+    expect(await screen.findAllByRole("button", { name: "止血帯 › 巻く" })).toHaveLength(4);
+    expect(
+      screen.getAllByRole("button", { name: "クイック表: 手足から大量に出血している" }),
+    ).toHaveLength(4);
+    expect(calls.filter((cmd) => cmd === "doc_outline")).toHaveLength(1);
+    expect(calls.filter((cmd) => cmd === "quickref_list")).toHaveLength(1);
   });
 
   it("重症度「致命的」で絞ると、赤のカードだけが出る", async () => {

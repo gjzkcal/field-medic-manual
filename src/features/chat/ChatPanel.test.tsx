@@ -75,6 +75,7 @@ interface Backend {
   send: unknown[];
   toolResult: unknown[];
   casualtyApply: unknown[];
+  outlineReads: number;
 }
 
 const CASUALTY: Casualty = {
@@ -162,7 +163,7 @@ function mockBackend(options: {
   before?: ChatEvent[];
   after?: ChatEvent[];
 }): Backend {
-  const backend: Backend = { send: [], toolResult: [], casualtyApply: [] };
+  const backend: Backend = { send: [], toolResult: [], casualtyApply: [], outlineReads: 0 };
   let answered: () => void = doNothing;
   const waitAnswer = new Promise<void>((resolve) => {
     answered = resolve;
@@ -172,6 +173,7 @@ function mockBackend(options: {
       case "ai_key_status":
         return options.keyStatus ?? "set";
       case "doc_outline":
+        backend.outlineReads += 1;
         return OUTLINE;
       case "doc_get":
         return TQ_DOC;
@@ -397,6 +399,76 @@ describe("ChatPanel", () => {
         effort: "medium",
       });
       expect(await axeViolations()).toStrictEqual([]);
+    },
+    CONVERT_TIMEOUT_MS * 2,
+  );
+
+  it(
+    "出典のチップは、押したときに目次を読んで節を開く",
+    async () => {
+      const backend = mockBackend({
+        before: [
+          {
+            type: "citation",
+            block: 1,
+            citation: {
+              kind: "manual",
+              source: "doc:tourniquet.md#巻く",
+              title: "止血帯 > 巻く",
+              citedText: "腕か脚に巻く",
+            },
+          },
+          { type: "text", block: 1, text: "腕か脚に巻きます。" },
+        ],
+      });
+      renderPanel();
+      await ask("TQ はどこに巻く？");
+
+      const chip = await screen.findByRole("button", { name: "止血帯 › 巻く" }, RENDER_WAIT);
+      // 書いている間は組み直すたびにチップが作り直されるので、出すだけで読むと、そのたびに全文書の目次を読む
+      expect(backend.outlineReads).toBe(0);
+      fireEvent.click(chip);
+      expect(await screen.findByText("ビューア /doc/doc-tq #巻く")).toBeTruthy();
+    },
+    CONVERT_TIMEOUT_MS * 2,
+  );
+
+  it(
+    "図の後に文が続いても、出した図を作り直さない",
+    async () => {
+      mockBackend({
+        before: [
+          {
+            type: "text",
+            block: 1,
+            text: "圧の変わり方です。\n\n```figure\ndoc:tourniquet.md#圧の推移\n```\n\n",
+          },
+          {
+            type: "client_request",
+            toolUseId: "ask1",
+            request: {
+              kind: "ask_user",
+              question: "続けますか？",
+              options: ["はい", "いいえ"],
+              multiSelect: false,
+            },
+          },
+        ],
+        after: [{ type: "text", block: 2, text: "30 秒で 40 kPa です。" }],
+      });
+      renderPanel();
+      await ask("圧は？");
+
+      const caption = await screen.findByText("止血帯 > 圧の推移", {}, RENDER_WAIT);
+      const figure = caption.closest("figure");
+      const body = figure?.querySelector("table");
+      expect(body).toBeInstanceOf(HTMLTableElement);
+      fireEvent.click(screen.getByRole("radio", { name: /はい/u }));
+      fireEvent.click(screen.getByRole("button", { name: "答える" }));
+
+      expect(await screen.findByText("30 秒で 40 kPa です。", {}, RENDER_WAIT)).toBeTruthy();
+      expect(figure?.isConnected).toBe(true);
+      expect(figure?.querySelector("table")).toBe(body);
     },
     CONVERT_TIMEOUT_MS * 2,
   );
