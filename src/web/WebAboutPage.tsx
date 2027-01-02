@@ -28,7 +28,7 @@ export function WebAboutPage(): JSX.Element {
         <CardContent className="flex flex-col gap-5 text-sm">
           <SettingsSection title="版とデスクトップ版">
             <p>
-              v{version}
+              v{version}{" "}
               のデスクトップ版と同じ内容です。マニュアルの閲覧・検索・クイック表・トリアージのフロー・負傷者の記録を使えます。
             </p>
             <p>
