@@ -1,5 +1,6 @@
 import {
   lazy,
+  memo,
   Suspense,
   useEffect,
   useId,
@@ -81,8 +82,13 @@ interface FlowchartMount {
  * `data-mod-columns` の付いた表は、設定の MOD に合わない組み合わせの列を消す。
  * `data-flowchart` の付いた figure にはフローチャートを描く。描けないときは、figure の中の文のリストがそのまま見える。
  * グラフとフローチャートは、形の検査も含めて後から読む部品が描く。形が合わなければ、その部品が置き場所を隠す。
+ * スクロールで読んでいる節が変わるたびに文書の画面が描き直されるので、memo で、本文と図は描き直さない。
  */
-export function SectionBody({ html, resolveAsset, active }: SectionBodyProps): JSX.Element {
+export const SectionBody = memo(function SectionBody({
+  html,
+  resolveAsset,
+  active,
+}: SectionBodyProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   // 表の名前にする段落の id。同じ文書に節がいくつも並ぶので、節ごとに違う接頭辞にする
   const baseId = useId();
@@ -200,7 +206,7 @@ export function SectionBody({ html, resolveAsset, active }: SectionBodyProps): J
         )}
     </>
   );
-}
+});
 
 /**
  * アプリの外で開くリンクに、開き方を足す（デスクトップ版は既定のブラウザ、Web 版は新しいタブ）。

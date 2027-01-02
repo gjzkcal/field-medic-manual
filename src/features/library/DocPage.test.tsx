@@ -4,7 +4,9 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { groupByCategory } from "@/features/library/doc-category";
 import { DocPage } from "@/features/library/DocPage";
+import { EmbeddedFlowchart } from "@/features/library/viewer/EmbeddedFlowchart";
 import {
   DEFAULT_MOD_SETTINGS,
   loadModSettings,
@@ -14,6 +16,10 @@ import type { DocDetail } from "@/lib/bindings/DocDetail";
 import type { DocOutline } from "@/lib/bindings/DocOutline";
 import type { Section } from "@/lib/bindings/Section";
 import { axeViolations } from "@/test/axe";
+
+// 左のツリーと本文の節が描き直された回数を、描くたびに呼ばれる関数の回数で数える（動きは変えない）
+vi.mock(import("@/features/library/doc-category"), { spy: true });
+vi.mock(import("@/features/library/viewer/EmbeddedFlowchart"), { spy: true });
 
 const ASSET_ID = "a".repeat(64);
 
@@ -553,6 +559,38 @@ describe("DocPage", () => {
     savedMods = { enabled: ["circulation", "breathing"] };
     await act(loadModSettings);
     expect(useModSettings.getState().settings.enabled).toStrictEqual(["circulation", "breathing"]);
+  });
+
+  it("スクロールで読んでいる節が変わっても、目次の強調だけを移し、ツリーと本文は描き直さない", async () => {
+    renderDoc("/doc/d1");
+    await waitFor(() => {
+      expect(document.querySelector("path.manual-flowchart-edge")).not.toBeNull();
+    });
+    await screen.findByRole("navigation", { name: "マニュアルの見出し" });
+    const toc = within(screen.getByRole("navigation", { name: "目次" }));
+    const current = (): string | undefined =>
+      toc.getAllByRole("link").find((link) => link.hasAttribute("aria-current"))?.textContent;
+    // jsdom では位置がすべて 0 なので、一番下まで読んだものとして最後の節が強調される
+    await waitFor(() => {
+      expect(current()).toBe("包帯を巻く");
+    });
+
+    const heading = screen.getByRole("heading", { level: 2, name: "包帯を巻く" });
+    vi.spyOn(heading, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500, 0, 0));
+    const viewport = heading.closest('[data-slot="scroll-area-viewport"]');
+    if (viewport === null) {
+      throw new Error("本文のスクロールの領域が見つかりません");
+    }
+    vi.spyOn(viewport, "scrollHeight", "get").mockReturnValue(1000);
+    vi.mocked(groupByCategory).mockClear();
+    vi.mocked(EmbeddedFlowchart).mockClear();
+
+    fireEvent.scroll(viewport);
+    await waitFor(() => {
+      expect(current()).toBe("止血帯を使う");
+    });
+    expect(groupByCategory).not.toHaveBeenCalled();
+    expect(EmbeddedFlowchart).not.toHaveBeenCalled();
   });
 
   it("設定の MOD に合わない節を外し、合う節は見出しの代わりにラベルで出し、スイッチですべて出す", async () => {

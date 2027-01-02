@@ -51,7 +51,8 @@ export function DocToc({
                 render={<Link to={docHref(docId, h.anchor)} onClick={onNavigate} />}
                 aria-current={active ? "location" : undefined}
                 className={cn(
-                  "h-auto min-h-7 min-w-0 flex-1 justify-start rounded-l-none border-l-2 border-transparent py-1 text-left font-normal whitespace-normal text-muted-foreground hover:text-foreground",
+                  // ボタンの transition-all のままだと、強調が移るたびに文字の太さまで少しずつ変わり、その間ずっと目次を配置し直す
+                  "h-auto min-h-7 min-w-0 flex-1 justify-start rounded-l-none border-l-2 border-transparent py-1 text-left font-normal whitespace-normal text-muted-foreground transition-colors hover:text-foreground",
                   headingIndent(h.level),
                   active && "border-l-primary bg-muted font-semibold text-foreground",
                 )}

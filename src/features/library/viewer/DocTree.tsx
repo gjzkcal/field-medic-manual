@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from "lucide-react";
-import { useId, useMemo, useState, type JSX } from "react";
+import { memo, useId, useMemo, useState, type JSX } from "react";
 import { Link } from "react-router";
 
 import { LinkButton } from "@/components/LinkButton";
@@ -25,8 +25,16 @@ interface DocTreeProps {
   currentVisible: ReadonlySet<string>;
 }
 
-/** 全ドキュメントの見出しのツリー。別の文書の節へもここから直接移れるようにする。 */
-export function DocTree({ outline, currentId, active, currentVisible }: DocTreeProps): JSX.Element {
+/**
+ * 全ドキュメントの見出しのツリー。別の文書の節へもここから直接移れるようにする。
+ * スクロールで読んでいる節が変わるたびに文書の画面が描き直されるので、memo で、節によらないツリーは描き直さない。
+ */
+export const DocTree = memo(function DocTree({
+  outline,
+  currentId,
+  active,
+  currentVisible,
+}: DocTreeProps): JSX.Element {
   // 開閉を触っていない文書は「今の文書だけ開く」。別の文書へ移ったときに、その文書が自動で開くようにするため
   const [expanded, setExpanded] = useState<Partial<Record<string, boolean>>>({});
   // 他の文書も本文と同じ判定で絞り、ラベルになる「〜を入れている場合」の見出しも出さない（今の文書の目次とそろえる）
@@ -66,7 +74,7 @@ export function DocTree({ outline, currentId, active, currentVisible }: DocTreeP
       ))}
     </nav>
   );
-}
+});
 
 function CategoryGroup({
   category,
