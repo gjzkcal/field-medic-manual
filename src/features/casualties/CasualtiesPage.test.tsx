@@ -27,6 +27,9 @@ function isCasualtyEntry(value: unknown): value is CasualtyEntry {
   return isRecord(value) && ENTRY_KINDS.has(value["kind"]);
 }
 
+/** Rust と Web 版の記録が断る人数 */
+const MAX_CASUALTIES = 20;
+
 /** Rust の代わりに手元で記録を持つ。時刻は Date.now なので、テストが進めた時計に合う */
 function fakeBackend(): { casualties: Casualty[] } {
   const state = { casualties: [] as Casualty[] };
@@ -47,6 +50,9 @@ function fakeBackend(): { casualties: Casualty[] } {
       throw new Error("casualty_apply に op がありません");
     }
     if (op["op"] === "add_casualty") {
+      if (state.casualties.length >= MAX_CASUALTIES) {
+        throw new Error(`負傷者は ${String(MAX_CASUALTIES)} 人までです`);
+      }
       state.casualties = [
         ...state.casualties,
         {
@@ -125,6 +131,39 @@ describe("CasualtiesPage", () => {
     render(<CasualtiesPage />);
     await addCasualty();
     expect(screen.getByRole("tab", { name: "負傷者 1" })).toBeDefined();
+  });
+
+  it("名前を付けても付けなくても、足した負傷者を選び、読み上げで知らせる", async () => {
+    render(<CasualtiesPage />);
+    await addCasualty();
+    expect(screen.getByText("負傷者 1を足しました")).toBeTruthy();
+
+    fireEvent.change(screen.getByRole("textbox", { name: /負傷者の名前/u }), {
+      target: { value: " 田中 " },
+    });
+    press("足す");
+    expect(await screen.findByRole("heading", { level: 2, name: "田中" })).toBeTruthy();
+    expect(screen.getByText("田中を足しました")).toBeTruthy();
+  });
+
+  it("上限で足せなかったときは、選んでいる負傷者を変えず、理由を出す", async () => {
+    fakeBackend().casualties = Array.from({ length: MAX_CASUALTIES }, (_, i) => ({
+      id: `c${String(i + 1)}`,
+      name: `隊員 ${String(i + 1)}`,
+      createdAtMs: Date.now(),
+      inPain: true,
+      records: [],
+    }));
+    render(<CasualtiesPage />);
+    await screen.findByRole("heading", { level: 2, name: "隊員 1" });
+
+    fireEvent.change(screen.getByRole("textbox", { name: /負傷者の名前/u }), {
+      target: { value: "田中" },
+    });
+    press("足す");
+    expect(await screen.findByText(/20 人までです/u)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "隊員 1" })).toBeTruthy();
+    expect(screen.queryByText(/を足しました/u)).toBeNull();
   });
 
   it("薬を記録するとカードにタイマーが出て、取り消すと閉じる", async () => {

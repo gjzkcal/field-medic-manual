@@ -32,7 +32,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
 import { CasualtyCards, CasualtyChartView } from "@/features/casualties/CasualtyCards";
 import {
-  addUnnamedCasualty,
+  addCasualty,
   applyCasualtyOp,
   loadCasualties,
   useCasualties,
@@ -521,24 +521,13 @@ function CasualtyPanel({
   );
 }
 
-function AddCasualtyForm({ onAdded }: { onAdded: (id: string | null) => void }): JSX.Element {
+function AddCasualtyForm({ onAdd }: { onAdd: (name: string) => void }): JSX.Element {
   const [name, setName] = useState("");
 
   function submit(event: SyntheticEvent): void {
     event.preventDefault();
-    const trimmed = name.trim();
     setName("");
-    if (trimmed === "") {
-      void addUnnamedCasualty().then((added) => {
-        if (added !== null) {
-          onAdded(added.id);
-        }
-      });
-      return;
-    }
-    void applyCasualtyOp({ op: "add_casualty", name: trimmed }).then(() => {
-      onAdded(useCasualties.getState().casualties.at(-1)?.id ?? null);
-    });
+    onAdd(name);
   }
 
   return (
@@ -585,28 +574,33 @@ function PageBody({
     };
   }, []);
 
-  function handleAdded(id: string | null): void {
-    setSelectedId(id);
-    // 1 人目を足すと畳まれて「足す」が消えるので、フォーカスを見失わないよう開閉のボタンへ移す
-    if (compact && !toolsOpen) {
-      toolsTriggerRef.current?.focus();
+  async function addAndSelect(name: string): Promise<boolean> {
+    const added = await addCasualty(name);
+    // 失敗（人数の上限など）では一覧が増えない。選んでいる人を変えない
+    if (added === null) {
+      return false;
     }
+    setSelectedId(added.id);
+    setAnnouncement(`${added.name}を足しました`);
+    return true;
   }
 
-  function addUnnamed(): void {
-    void addUnnamedCasualty().then((added) => {
-      // 失敗（人数の上限など）では一覧が増えない。選んでいる人を変えない
-      if (added !== null) {
-        setSelectedId(added.id);
-        setAnnouncement(`${added.name}を足しました`);
-      }
-    });
+  async function addFromForm(name: string): Promise<void> {
+    const added = await addAndSelect(name);
+    // 1 人目を足すと畳まれて「足す」が消えるので、フォーカスを見失わないよう開閉のボタンへ移す
+    if (added && compact && !toolsOpen) {
+      toolsTriggerRef.current?.focus();
+    }
   }
 
   const tools = (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <AddCasualtyForm onAdded={handleAdded} />
+        <AddCasualtyForm
+          onAdd={(name) => {
+            void addFromForm(name);
+          }}
+        />
         <ConfirmButton
           title="全員の記録を消しますか？"
           description="すべての負傷者と記録が消えます。元に戻せません。"
@@ -688,7 +682,14 @@ function PageBody({
             </TabsList>
             {/* 小窓は名前の欄を畳んでいるので、次の負傷者を 1 手で足せる口をタブの横に置く。メインは名前の欄が常に見えている */}
             {compact && (
-              <Button variant="outline" size="icon" aria-label="負傷者を足す" onClick={addUnnamed}>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="負傷者を足す"
+                onClick={() => {
+                  void addAndSelect("");
+                }}
+              >
                 <PlusIcon />
               </Button>
             )}
