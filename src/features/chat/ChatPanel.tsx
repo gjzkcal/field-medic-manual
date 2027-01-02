@@ -6,7 +6,15 @@ import {
   SquarePenIcon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type JSX } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type JSX,
+} from "react";
 import { useNavigate } from "react-router";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -219,6 +227,20 @@ function ChatPanel(): JSX.Element {
   // effort は次の質問から効くので、知らせるのはモデルの変更だけ
   const settingsPending = conversation !== null && conversation.model !== settings.model;
 
+  // 描くたびに新しい関数を渡すと、ChatAnswer の memo が効かない
+  const handleAnswer = useCallback(
+    (toolUseId: string, text: string) => {
+      void answer(toolUseId, text);
+    },
+    [answer],
+  );
+  const handleDecide = useCallback(
+    (toolUseId: string, approve: boolean) => {
+      void decide(toolUseId, approve);
+    },
+    [decide],
+  );
+
   function handleSend(text: string, images: Parameters<typeof send>[1]): void {
     if (answering) {
       void answer(pendingAsk.toolUseId, text);
@@ -296,12 +318,8 @@ function ChatPanel(): JSX.Element {
                           <MessageContent>
                             <ChatAnswer
                               turn={turn}
-                              onAnswer={(toolUseId, text) => {
-                                void answer(toolUseId, text);
-                              }}
-                              onDecide={(toolUseId, approve) => {
-                                void decide(toolUseId, approve);
-                              }}
+                              onAnswer={handleAnswer}
+                              onDecide={handleDecide}
                             />
                           </MessageContent>
                         </Message>
@@ -434,8 +452,16 @@ function Suggestions({
   );
 }
 
-/** 利用者の質問。コピーと編集（その質問から後ろを消して送り直す）ができる。 */
-function Question({ turn, busy }: { turn: ChatTurn; busy: boolean }): JSX.Element {
+interface QuestionProps {
+  turn: ChatTurn;
+  busy: boolean;
+}
+
+/**
+ * 利用者の質問。コピーと編集（その質問から後ろを消して送り直す）ができる。
+ * ChatAnswer と同じく、ほかの回答を書いている間は描き直さない。
+ */
+const Question = memo(function Question({ turn, busy }: QuestionProps): JSX.Element {
   const edit = useChatStore((s) => s.edit);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(turn.question);
@@ -537,4 +563,4 @@ function Question({ turn, busy }: { turn: ChatTurn; busy: boolean }): JSX.Elemen
       </MessageContent>
     </Message>
   );
-}
+});

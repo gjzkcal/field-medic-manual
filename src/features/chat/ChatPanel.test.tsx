@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAiKey } from "@/features/chat/ai-key";
 import { useChatStore } from "@/features/chat/chat-store";
+import { turnCitations } from "@/features/chat/chat-turn";
 import { ChatPanelHost } from "@/features/chat/ChatPanel";
 import { useContentSync } from "@/features/content/sync";
 import type { ChatEvent } from "@/lib/bindings/ChatEvent";
@@ -16,6 +17,9 @@ import type { DocDetail } from "@/lib/bindings/DocDetail";
 import type { DocOutline } from "@/lib/bindings/DocOutline";
 import { axeViolations } from "@/test/axe";
 import { CONVERT_TIMEOUT_MS } from "@/test/samples";
+
+// 回答が描き直された回数を、出典をまとめた回数で数える（動きは変えない）
+vi.mock(import("@/features/chat/chat-turn"), { spy: true });
 
 // 回答の Markdown の変換は、初めて使うときにライブラリを読み込むので、ほかのテストと並ぶと 1 秒を超えることがある
 const RENDER_WAIT = { timeout: CONVERT_TIMEOUT_MS };
@@ -429,6 +433,31 @@ describe("ChatPanel", () => {
       expect(backend.outlineReads).toBe(0);
       fireEvent.click(chip);
       expect(await screen.findByText("ビューア /doc/doc-tq #巻く")).toBeTruthy();
+    },
+    CONVERT_TIMEOUT_MS * 2,
+  );
+
+  it(
+    "次の回答を書いている間、前の回答を描き直さない",
+    async () => {
+      mockBackend({ before: [{ type: "text", block: 1, text: "1 つ目の答え" }] });
+      renderPanel();
+      await ask("1 つ目");
+      expect(await screen.findByText("1 つ目の答え", {}, RENDER_WAIT)).toBeTruthy();
+      await waitFor(() => {
+        expect(useChatStore.getState().busy).toBe(false);
+      });
+      const first = useChatStore.getState().turns[0];
+      vi.mocked(turnCitations).mockClear();
+
+      await ask("2 つ目");
+      await waitFor(() => {
+        expect(useChatStore.getState().turns).toHaveLength(2);
+        expect(useChatStore.getState().busy).toBe(false);
+      });
+      const drawn = vi.mocked(turnCitations).mock.calls.map(([turn]) => turn.id);
+      expect(drawn).toContain(useChatStore.getState().turns[1]?.id);
+      expect(drawn).not.toContain(first?.id);
     },
     CONVERT_TIMEOUT_MS * 2,
   );
