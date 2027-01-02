@@ -169,7 +169,9 @@ function UpdateSection(): JSX.Element {
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        起動時にも自動で確かめます。インターネットに接続するのは、この確認と更新のときだけです。
+        起動時にも自動で確かめます。インターネットに接続するのは、この確認と更新のときと、AI
+        チャットを使うとき（API キーの「接続を確認」を含む）だけです。AI チャットは、API
+        キーを登録しなければ接続しません。
       </p>
     </SettingsSection>
   );
