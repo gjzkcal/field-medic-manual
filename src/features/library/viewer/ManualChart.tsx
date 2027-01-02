@@ -25,12 +25,8 @@ import {
 interface ManualChartProps {
   spec: ChartSpec;
   data: ChartData;
-  /** すぐ後に同じ値の表があるか（読み上げの要約で、表へ案内する） */
-  withTable: boolean;
   /** 線の形だけを小さく描く。軸・凡例・説明を省くので、要約は呼び出し側が出す */
   compact?: boolean;
-  /** 色と線の種類を、並びではなく系列の key（s0 なら 1 色目）で決める。線を出し入れしても別の線の色が変わらないように */
-  stableColors?: boolean;
   /** グラフの中に重ねて描くもの（Recharts の部品） */
   children?: ReactNode;
 }
@@ -38,17 +34,15 @@ interface ManualChartProps {
 export function ManualChart({
   spec,
   data,
-  withTable,
   compact = false,
-  stableColors = false,
   children,
 }: ManualChartProps): JSX.Element {
   const syncId = useId();
-  // 色は線ごとに通しで割り当てる。上下のグラフで同じ色が別の列を指さないようにするため
+  // 色と線の種類は、並びではなく系列の key（s0 なら 1 色目）で決める。薬の線を出し入れしても、別の線の色が変わらないように
   const config: ChartConfig = Object.fromEntries(
     data.series.map((s, i) => [
       s.key,
-      { label: seriesLabel(s), color: seriesColor(s.key, i, stableColors) },
+      { label: seriesLabel(s), color: seriesColor(s.key, i, true) },
     ]),
   );
   const rows = data.points.map((p) => ({ x: p.x, ...p.values }));
@@ -65,7 +59,7 @@ export function ManualChart({
   ];
 
   // 図の SVG は読み上げから隠し、代わりに要約を図の説明にする（線の点を 1 つずつ読んでも形は分からないため）
-  const summary = `グラフ: ${chartSummary(data)}${withTable ? "値は続く表にもあります。" : ""}`;
+  const summary = `グラフ: ${chartSummary(data)}`;
 
   const plot = (
     <>
@@ -81,8 +75,8 @@ export function ManualChart({
                 items={series.map((s) => ({
                   key: s.key,
                   label: seriesLabel(s),
-                  color: seriesColor(s.key, data.series.indexOf(s), stableColors),
-                  dash: dashOf(series, s.key, stableColors),
+                  color: seriesColor(s.key, data.series.indexOf(s), true),
+                  dash: dashOf(series, s.key, true),
                 }))}
               />
             )}
@@ -146,7 +140,7 @@ export function ManualChart({
                   />
                 ))}
                 {series.map((s) => {
-                  const dash = dashOf(series, s.key, stableColors);
+                  const dash = dashOf(series, s.key, true);
                   return (
                     <Line
                       key={s.key}

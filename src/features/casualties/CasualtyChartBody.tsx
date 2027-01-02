@@ -50,7 +50,7 @@ export function CasualtyChartBody({
   startMs,
 }: CasualtyChartBodyProps): JSX.Element {
   return (
-    <ManualChart spec={spec} data={data} withTable={false} compact={compact} stableColors>
+    <ManualChart spec={spec} data={data} compact={compact}>
       {startMs !== null && <NowLine startMs={startMs} />}
     </ManualChart>
   );
