@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { usePageTitle } from "@/app/use-page-title";
 import { revealMainWindow } from "@/app/reveal";
+import { ChoiceToggle } from "@/components/ChoiceToggle";
 import { IssueCard } from "@/components/IssueCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -264,23 +265,12 @@ function FilterBar({
         </Toggle>
       </FilterRow>
       <FilterRow label="並び順">
-        <ToggleGroup
-          variant="outline"
-          size="sm"
-          value={[sort]}
-          onValueChange={(values) => {
-            const next = SORTS.find((s) => values.includes(s));
-            if (next !== undefined) {
-              onSortChange(next);
-            }
-          }}
-        >
-          {SORTS.map((s) => (
-            <ToggleGroupItem key={s} value={s}>
-              {SORT_LABELS[s]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <ChoiceToggle
+          options={SORTS}
+          value={sort}
+          onValueChange={onSortChange}
+          labelOf={(s) => SORT_LABELS[s]}
+        />
       </FilterRow>
     </div>
   );

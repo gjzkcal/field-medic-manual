@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "rea
 import { useSearchParams } from "react-router";
 
 import { usePageTitle } from "@/app/use-page-title";
+import { ChoiceToggle } from "@/components/ChoiceToggle";
 import { IssueCard } from "@/components/IssueCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -288,26 +289,14 @@ function QuickrefBody({ table, compact }: { table: QuickrefTable; compact: boole
           <div className="flex flex-wrap items-center gap-2">
             {keywordInput}
             {severityToggle}
-            <ToggleGroup
-              variant="outline"
-              size="sm"
+            <ChoiceToggle
               aria-label="表示の形"
               className="sm:ml-auto"
-              value={[view]}
-              onValueChange={(values) => {
-                const next = QUICKREF_VIEWS.find((v) => values.includes(v));
-                // 選択中の項目をもう一度押すと空になるので、そのときは今の形のままにする
-                if (next !== undefined) {
-                  setView(next);
-                }
-              }}
-            >
-              {QUICKREF_VIEWS.map((v) => (
-                <ToggleGroupItem key={v} value={v}>
-                  {VIEW_LABELS[v]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+              options={QUICKREF_VIEWS}
+              value={view}
+              onValueChange={setView}
+              labelOf={(v) => VIEW_LABELS[v]}
+            />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground">
             {modNote}

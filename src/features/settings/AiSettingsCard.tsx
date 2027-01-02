@@ -1,11 +1,11 @@
 import { CheckIcon, KeyRoundIcon } from "lucide-react";
 import { useEffect, useState, type JSX } from "react";
 
+import { ChoiceToggle } from "@/components/ChoiceToggle";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAiKey } from "@/features/chat/ai-key";
 import {
   AI_EFFORT_LABELS,
@@ -178,24 +178,15 @@ export function AiSettingsCard(): JSX.Element {
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">モデル</span>
-          <ToggleGroup
-            variant="outline"
-            size="sm"
+          <ChoiceToggle
             aria-label="モデル"
-            value={[settings.model]}
-            onValueChange={(values) => {
-              const next = AI_MODELS.find((v) => values.includes(v));
-              if (next !== undefined) {
-                update({ model: next });
-              }
+            options={AI_MODELS}
+            value={settings.model}
+            onValueChange={(model) => {
+              update({ model });
             }}
-          >
-            {AI_MODELS.map((model) => (
-              <ToggleGroupItem key={model} value={model}>
-                {AI_MODEL_LABELS[model].replace("Claude ", "")}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            labelOf={(v) => AI_MODEL_LABELS[v].replace("Claude ", "")}
+          />
           <p className="text-xs text-muted-foreground">
             {AI_MODEL_DESCRIPTIONS[settings.model]}。単価（入力 / 出力、100 万トークンあたり）は
             2026 年 10 月時点の目安です。
@@ -204,25 +195,17 @@ export function AiSettingsCard(): JSX.Element {
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Effort（考える量）</span>
-          <ToggleGroup
-            variant="outline"
-            size="sm"
+          <ChoiceToggle
             aria-label="Effort"
-            value={[settings.effort]}
-            onValueChange={(values) => {
-              const next = AI_EFFORTS.find((v) => values.includes(v));
-              if (next !== undefined) {
-                update({ effort: next });
-              }
+            options={AI_EFFORTS}
+            value={settings.effort}
+            onValueChange={(effort) => {
+              update({ effort });
             }}
-          >
-            {AI_EFFORTS.map((effort) => (
-              <ToggleGroupItem key={effort} value={effort}>
-                {AI_EFFORT_LABELS[effort]}
-                {effort === AI_EFFORT_RECOMMENDED[settings.model] ? "（推奨）" : ""}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            labelOf={(v) =>
+              `${AI_EFFORT_LABELS[v]}${v === AI_EFFORT_RECOMMENDED[settings.model] ? "（推奨）" : ""}`
+            }
+          />
           <p className="text-xs text-muted-foreground">
             高いほど考える量が増え、時間と費用が増えます。「推奨」は、このモデルでマニュアルの質問に十分な段階です。
             Effort を選んでいなければ、モデルを変えたときに推奨の段階になります。Effort

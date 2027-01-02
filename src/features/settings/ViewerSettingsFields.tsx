@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ChoiceToggle } from "@/components/ChoiceToggle";
 import { SettingsSaveError } from "@/features/settings/SettingsSaveError";
 import {
   FONT_SIZE_LABEL,
@@ -25,67 +25,40 @@ export function ViewerSettingsFields(): JSX.Element {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">テーマ</span>
-        <ToggleGroup
-          variant="outline"
-          size="sm"
+        <ChoiceToggle
           aria-label="テーマ"
-          value={[settings.theme]}
-          onValueChange={(values) => {
-            const next = THEMES.find((v) => values.includes(v));
-            if (next !== undefined) {
-              update({ theme: next });
-            }
+          options={THEMES}
+          value={settings.theme}
+          onValueChange={(theme) => {
+            update({ theme });
           }}
-        >
-          {THEMES.map((v) => (
-            <ToggleGroupItem key={v} value={v}>
-              {THEME_LABEL[v]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          labelOf={(v) => THEME_LABEL[v]}
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">文字サイズ</span>
-        <ToggleGroup
-          variant="outline"
-          size="sm"
+        <ChoiceToggle
           aria-label="文字サイズ"
-          value={[settings.fontSize]}
-          onValueChange={(values) => {
-            // 選択中の項目を押すと空になるので、そのときは変えない
-            const next = FONT_SIZES.find((v) => values.includes(v));
-            if (next !== undefined) {
-              update({ fontSize: next });
-            }
+          options={FONT_SIZES}
+          value={settings.fontSize}
+          onValueChange={(fontSize) => {
+            update({ fontSize });
           }}
-        >
-          {FONT_SIZES.map((v) => (
-            <ToggleGroupItem key={v} value={v} className="min-w-10">
-              {FONT_SIZE_LABEL[v]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          labelOf={(v) => FONT_SIZE_LABEL[v]}
+          itemClassName="min-w-10"
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-muted-foreground">行間</span>
-        <ToggleGroup
-          variant="outline"
-          size="sm"
+        <ChoiceToggle
           aria-label="行間"
-          value={[settings.lineHeight]}
-          onValueChange={(values) => {
-            const next = LINE_HEIGHTS.find((v) => values.includes(v));
-            if (next !== undefined) {
-              update({ lineHeight: next });
-            }
+          options={LINE_HEIGHTS}
+          value={settings.lineHeight}
+          onValueChange={(lineHeight) => {
+            update({ lineHeight });
           }}
-        >
-          {LINE_HEIGHTS.map((v) => (
-            <ToggleGroupItem key={v} value={v}>
-              {LINE_HEIGHT_LABEL[v]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          labelOf={(v) => LINE_HEIGHT_LABEL[v]}
+        />
       </div>
       <SettingsSaveError error={storageError} className="text-xs" />
     </div>
