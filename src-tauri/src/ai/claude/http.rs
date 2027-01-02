@@ -162,7 +162,12 @@ fn client() -> Result<&'static reqwest::Client, AppError> {
         .get_or_init(|| {
             // reqwest は暗号の実装を持たない設定（rustls-no-provider）で入れているので、updater と同じ ring を既定にする
             if rustls::crypto::CryptoProvider::get_default().is_none() {
-                let _ = rustls::crypto::ring::default_provider().install_default();
+                #[expect(
+                    deprecated,
+                    reason = "rustls は耐量子の鍵交換がない ring を非推奨にしたが、tauri-plugin-updater が ring を使う間は、TLS の実装を 2 つ同梱しないようそろえる"
+                )]
+                let provider = rustls::crypto::ring::default_provider();
+                let _ = provider.install_default();
             }
             reqwest::Client::builder()
                 .connect_timeout(CONNECT_TIMEOUT)
